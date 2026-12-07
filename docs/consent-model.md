@@ -15,11 +15,38 @@ Every profile has six sections:
 - **Show Up For Me**
 - **Know Before**
 
-You share each section separately, with a person or with a circle. Someone may see your Eat & Drink and nothing else. Sharing is set **only in the web app** — no tool, and therefore no agent, can change who sees what. An agent can tell you what your current sharing looks like (`my_audience`); changing it is always your hand on the web app.
+You share each section separately, with a person or with a circle. Someone may see your Eat & Drink and nothing else. Sharing is set in the web app, the in-world devices, or — since Sam's 2026-12-07 ruling — through your own agent under the confirmation protocol below. An agent can tell you what your current sharing looks like (`my_audience`) and answer "what can <person> see about me?" (`what_can_see`).
 
 ## Privacy as absence
 
 Sharing is enforced by existence, not by redaction. If a member shares nothing with you, they have **no house at all on your street** — there is nothing to knock on. The same rule applies to agents: what isn't shared simply returns nothing. An empty or refused tool result means the consent isn't there. It is never an invitation to work around it with another tool, a guess, or something seen in a different context.
+
+## The preview, and changing sharing through your agent
+
+Two tools carry the sharing surface into your agent (see the
+`tastebuds-sharing-review` skill for the guided walk):
+
+- **`what_can_see({ viewer })`** — the MCP form of the "View as"
+  preview. Caller-scoped and read-only: it resolves what one viewer
+  can see of **your** profile — each of the six sections with its
+  source (`direct`, `via:<circle name>`, `blocked` by your per-person
+  exception, or `none`), the contact area's state, and whether the
+  viewer is named on your emergency card — plus a plain-words summary.
+  It can only ever answer about the caller's own graph.
+- **`sharing_change`** — the one agent write path for sharing, under
+  Sam's confirmation protocol (ruled 2026-12-07). Called without a
+  token it only previews: the exact change, the resulting effective
+  access, and a `confirmation_prompt` that spells out the consequence
+  in plain words — "Are you sure? This will share your Know Before
+  with Priya Raman." Your agent presents that prompt verbatim and
+  applies the change — by calling back with the single-use
+  confirmation token — **only on your live yes to that stated effect**
+  in that conversation. No confirmation, no write; the confirmation
+  covers exactly what was shown, and the applied change is exactly
+  the encoded one. Effect flips on a share row are delete + insert
+  (the data layer has no update path for them), which changes nothing
+  about the semantics: a revoke or a block still takes effect on the
+  very next read.
 
 ## Revoke is instant
 
@@ -33,6 +60,25 @@ An agent read has to pass **both** gates, and they are independent:
 2. **Section sharing** — has the relevant person shared the relevant section with you?
 
 Granting your agent `shared_with_me` does not widen what friends share with you. A friend sharing a section with you does not give your agent the tool to read it. Both must be open.
+
+## The emergency card is separate — and agents never see it
+
+A member may keep an **emergency card**: an "in case of emergency" list in their own words — medications, allergies, conditions they choose to list, an emergency contact, practical notes. It is a consent area of its own, not a seventh section:
+
+- It is **off by default** and is never part of sharing a section or any bulk share.
+- It is shared only with **named individuals**, one person at a time — never with a circle.
+- Grants and contents are managed **only in the web app**, like all sharing.
+- It lives in exactly two human places: the owner's medicine cabinet (visible to a visitor only if that visitor holds a personal grant — otherwise, by the existence rule, it isn't there) and the phone's person screen, under the same grant.
+- **No agent tool reads it — not another member's card, and not your own either.** If your person needs their meds coordinated, that runs on their own records in your harness, not through TasteBuds. If a person tells you something that belongs on their card, the bridge applies: offer once, and if they say yes, walk them to the web app to write it — you cannot write it for them.
+
+## Ingestion drafts are yours alone — and they are not answers
+
+Your agent can watch what you are *already judging* on your other services — a track you loved on Last.fm, a film you rated on Letterboxd, an artist you followed on Spotify, a video you liked on YouTube, a restaurant you reviewed on Yelp — and propose it as TasteBuds material. Those proposals land as **drafts**, a data class of their own:
+
+- A draft is **not an answer**. It does not appear on your profile, in your house, in the game show, or in anyone's recommendations. It waits in your profile's Inbox, visible to **you alone** — no sharing setting reaches drafts, no circle sees them, and no other member's agent can read them. Your own agent sees them only through your own grant of the ingest tools, like everything else.
+- **Nothing auto-adopts, ever.** A draft becomes an answer only when you adopt it — in the web Inbox, or by directing your agent to resolve it. Adopting writes an ordinary answer item in the words the source used, confirmed by you; where it came from stays on the draft record and does not follow the item anywhere.
+- **A dismissal is final.** A draft you dismiss is never proposed again — the same loved track will not keep knocking.
+- Ingestion runs **in your harness, with your own sign-ins** for those services. TasteBuds never receives a third-party credential, never scrapes anything, and never runs ingestion on its servers. Your agent proposes; you dispose.
 
 ## Presence is yours alone to set
 

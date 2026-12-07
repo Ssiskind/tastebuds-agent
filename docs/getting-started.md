@@ -1,5 +1,23 @@
 # Getting started with TasteBuds and your agent
 
+## Why connect an agent at all?
+
+You can use TasteBuds entirely on the web: that's where you browse your friends' profiles, set your own, and govern who sees what. Connecting your own assistant (ChatGPT, Muse, or any MCP-capable agent) adds a second way in: the assistant can work with your tastes *inside the conversations you're already having*, instead of you coming back here to look things up.
+
+The point is that it compounds. TasteBuds is the taste layer your other tools don't have — so each connection makes your assistant itself more useful, and everything it does more personal. Some examples:
+
+- **Groceries.** Your assistant is also connected to your grocery app (say, Instacart). That app alone only knows your past purchases. With TasteBuds connected, it knows your favorite dishes, snacks, favorite snack brands, and ice cream flavors — and can suggest building a cart from your *taste*, which no purchase history can tell it.
+- **Dinner party.** You're at the market, shopping for a dinner party, and talking it through with your assistant. Through TasteBuds it knows who is coming and what each guest likes — and doesn't like — so it can suggest a wine or a dish that fits everyone at the table. Guest list, guests' shared tastes, and the store: three sources compounding into one quick, personal decision.
+- **Cooking.** You're talking recipes and say you want to cook something this weekend. It knows Brussels sprouts are one of your favorite foods, so it builds a suggestion on them — and when something new about your taste surfaces in that conversation, it can ask: “Want to save that to TasteBuds?”
+- **Festivals.** Your friends have shared what they've been listening to and loving lately. Your assistant can overlap that with a festival lineup and help you pitch the friends who'd actually want to go: “some of your favorite bands are playing — and two of your friends have been loving them too.”
+
+And the horizon all of this points at: you don't have to ask for the taste angle. Ask a plain, general question — “what music festival should I go to?” — and a TasteBuds-connected assistant already treats *festivals your friends would want to join, based on who's playing* as one of the things worth weighing, because it knows that's part of what makes a festival good for you. Your tastes, and your people's, become a standing lens on ordinary questions — not a special mode you have to remember to switch on.
+- **Plans.** If your taste and a friend's line up, your assistant can suggest getting together, using only what that friend has shared with you.
+- **Music and more.** What you've been rating and listening to can come back as suggested profile updates — always as drafts for your approval.
+- **People.** If a friend has shared how they like to be shown up for, your assistant can remind you at a moment when it matters.
+
+Two mechanics worth knowing before you connect. First, saving is never silent: anything your assistant offers to add arrives as a draft you approve, edit, or dismiss — your profile only changes when you say so. Second, your assistant reads under the same consent rules as you do on the web: your own profile, plus what others have shared with you, and nothing else. You choose its tools on the consent page (start read-only), and you can revoke the connection at any time from your house's utility room in the web app.
+
 ## Prerequisites
 
 1. **A TasteBuds membership.** TasteBuds is invite-only. You need an account that the host, Sam, has approved — signing up alone is not membership. If you can sign in to the TasteBuds web app and see your own profile and street, you're a member.

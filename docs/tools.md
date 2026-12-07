@@ -1,4 +1,4 @@
-# The tool tour — all 25 TasteBuds MCP tools
+# The tool tour — all 27 TasteBuds MCP tools
 
 These are the plain-language labels and consequence lines from the TasteBuds consent page — the same words you see when you tick the boxes. **Read** tools only read and are pre-ticked on the consent page. **Write** tools change something and start unticked.
 
@@ -8,7 +8,7 @@ These are the plain-language labels and consequence lines from the TasteBuds con
 - Calling a tool outside the grant is refused. With no active grant at all, every tool call is refused and `tools/list` is empty.
 - **Changing tools = revoke + reconnect.** Revoke the connection in the web app's Connected agents list, then connect again and tick the new set.
 - **Session sign-in is separate.** When *you* use the TasteBuds web app yourself, you have your full member access. Per-tool grants constrain agents connecting as you — never you.
-- **No tool changes sharing.** Who sees which section of your profile is set only in the web app, by you. Agents can report your sharing; they cannot alter it.
+- **One tool changes sharing — only under your confirmation.** `sharing_change` is the sole agent write path for sharing, and it never applies silently: it first previews the exact change with an are-you-sure that spells out the consequence, and it applies only on your live yes to that stated effect in that conversation, via a single-use confirmation token. No confirmation, no write. See [consent-model.md](consent-model.md).
 
 ---
 
@@ -29,7 +29,7 @@ These are the plain-language labels and consequence lines from the TasteBuds con
 ### `my_audience` — Read
 **Label:** See who you share each part of your profile with
 **Consequence:** It can see the names of everyone you share each part of your profile with.
-**Cannot:** Change your sharing in any way — sharing changes happen only in the web app.
+**Cannot:** Change your sharing in any way — this tool only reports it. Sharing changes go through `sharing_change`, under your confirmation.
 
 ### `my_circles` — Read
 **Label:** See your circles and who is in them
@@ -50,6 +50,18 @@ These are the plain-language labels and consequence lines from the TasteBuds con
 **Label:** See openness — yours, and your circles' where you have agreed to share it
 **Consequence:** It can see whether you — and your circles, where you have agreed to share it — are open, maybe, or recharging.
 **Cannot:** See a circle's openness where sharing it wasn't agreed, see the reason behind anyone's status, or set anyone's openness.
+
+## Your sharing — the preview, and the one confirmed change
+
+### `what_can_see` — Read
+**Label:** See exactly what one person can see of your profile — the "View as" preview
+**Consequence:** It can resolve what one named viewer can see of your profile — each of the six sections and where that access comes from (directly, via a circle, or blocked by your per-person exception) — plus whether that viewer is named on your emergency card. Never the card's contents.
+**Cannot:** Answer about anyone else's sharing, see what you can see of other people, or change anything.
+
+### `sharing_change` — Write
+**Label:** Change who sees one section of your profile — only after you confirm the exact change
+**Consequence:** It could change who sees one section of your profile — grant, revoke, block one person by exception, or clear that exception — but only in two steps: first it shows you the exact change and an are-you-sure that spells out the consequence ("Are you sure? This will share your Know Before with Priya Raman."), and it applies only when you say yes to that stated effect, using a single-use confirmation token that encodes exactly that change.
+**Cannot:** Apply anything without your live confirmation in the conversation, change more than the one confirmed change, touch your emergency card or contact sharing, or alter anyone else's sharing.
 
 ## Change your profile
 

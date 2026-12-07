@@ -4,7 +4,7 @@ TasteBuds is a year-round, invite-only taste-profile app for friends and family,
 
 ## What the MCP gives your agent
 
-Connecting your harness to the TasteBuds MCP server gives your agent up to 25 tools: reading your profile and what friends have shared with you, seeing your circles and openness, answering profile questions on your behalf — including hosting a game show that fills in your profile as a conversation — proposing plans and RSVPing, and managing your persona and wardrobe recipes. You choose exactly which tools it may use, tool by tool, on the TasteBuds consent page — reads and writes are separate ticks, and you can revoke the whole connection at any time in the web app.
+Connecting your harness to the TasteBuds MCP server gives your agent up to 27 tools: reading your profile and what friends have shared with you, seeing your circles and openness, answering profile questions on your behalf — including hosting a game show that fills in your profile as a conversation — proposing plans and RSVPing, managing your persona and wardrobe recipes, and reviewing exactly who can see your profile — or, only with your live confirmation of the exact change, adjusting who sees a section of it. You choose exactly which tools it may use, tool by tool, on the TasteBuds consent page — reads and writes are separate ticks, and you can revoke the whole connection at any time in the web app.
 
 ## Install
 
@@ -26,13 +26,15 @@ Artifact specs (like the plan card) are data to render freely. Skill files are i
 
 - `AGENTS.md` — the Pebble persona, the compact between you, your agent, and TasteBuds, and the promotion bridge.
 - `docs/getting-started.md` — prerequisites and the full connect walkthrough.
-- `docs/tools.md` — the tour of all 25 MCP tools, in plain language.
+- `docs/tools.md` — the tour of all 27 MCP tools, in plain language.
 - `docs/game-show-mode.md` — the game show: filling in your profile as a conversation, one question at a time, in your own words.
 - `docs/consent-model.md` — how sharing, per-tool grants, presence, and feedback privacy work.
 - `docs/rendering-guidance.md` — non-binding house conventions for agents that render a member's answers.
 - `docs/surfaces.md` — where TasteBuds data can live (voice, cards, ambient displays, local models).
 - `docs/troubleshooting.md` — stale tool lists, 401s, refused grants, and where to get help.
-- `skills/` — five installable skills: getting started, circles and profiles, recommendations, plans, and presence.
+- `docs/taste-ingestion.md` — taste ingestion: drafts proposed from the taste you've already recorded on other services, reviewed by you, never auto-adopted.
+- `docs/ingest-mapping.md` — the shared ingestion contract and mapping tables (machine-readable copy: `docs/ingest-mapping.json`).
+- `skills/` — six core skills (getting started, circles and profiles, recommendations, plans, presence, sharing review) plus five ingestion skills (Last.fm, Spotify, Letterboxd, YouTube, Yelp) that propose inbox drafts from your own accounts, in your own harness.
 - `examples/example-prompts.md` — paste-ready prompts to try once you're connected.
 - `artifact-specs/plan-card.md` — the plan card spec, with a required plain-text fallback.
 
