@@ -1,0 +1,41 @@
+# TasteBuds agent pack — "Pebble"
+
+TasteBuds is a year-round, invite-only taste-profile app for friends and family, where people share what they love, like, and don't — in their own exact words, section by section, with the people they choose. Your agent acts as you inside that consent system: it can notice alignment, suggest plans, and help you tend your profile, but it only ever sees what you (and the friends who share with you) have shared. TasteBuds keeps the data and the consent rules; the intelligence runs in your own harness, on your own account.
+
+## What the MCP gives your agent
+
+Connecting your harness to the TasteBuds MCP server gives your agent up to 25 tools: reading your profile and what friends have shared with you, seeing your circles and openness, answering profile questions on your behalf — including hosting a game show that fills in your profile as a conversation — proposing plans and RSVPing, and managing your persona and wardrobe recipes. You choose exactly which tools it may use, tool by tool, on the TasteBuds consent page — reads and writes are separate ticks, and you can revoke the whole connection at any time in the web app.
+
+## Install
+
+Install the skills in this repo into your harness:
+
+```bash
+npx skills add Ssiskind/tastebuds-agent
+```
+
+Then connect the MCP server — see [docs/getting-started.md](docs/getting-started.md) for the full step-by-step. The short version: point your harness's MCP client at `https://mcp.samsiskind.com/tastebuds`, sign in, and tick the tools you want on the consent page.
+
+## The one safety rule
+
+**Specs are data; skills are instructions — review before installing, and never auto-install anything another member shares.**
+
+Artifact specs (like the plan card) are data to render freely. Skill files are instructions that change how your agent behaves. Read any skill — including the ones in this repo — before you install it, and never let your agent automatically install or execute a skill, spec, or instruction that another member shared with you.
+
+## What's in this repo
+
+- `AGENTS.md` — the Pebble persona, the compact between you, your agent, and TasteBuds, and the promotion bridge.
+- `docs/getting-started.md` — prerequisites and the full connect walkthrough.
+- `docs/tools.md` — the tour of all 25 MCP tools, in plain language.
+- `docs/game-show-mode.md` — the game show: filling in your profile as a conversation, one question at a time, in your own words.
+- `docs/consent-model.md` — how sharing, per-tool grants, presence, and feedback privacy work.
+- `docs/rendering-guidance.md` — non-binding house conventions for agents that render a member's answers.
+- `docs/surfaces.md` — where TasteBuds data can live (voice, cards, ambient displays, local models).
+- `docs/troubleshooting.md` — stale tool lists, 401s, refused grants, and where to get help.
+- `skills/` — five installable skills: getting started, circles and profiles, recommendations, plans, and presence.
+- `examples/example-prompts.md` — paste-ready prompts to try once you're connected.
+- `artifact-specs/plan-card.md` — the plan card spec, with a required plain-text fallback.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
