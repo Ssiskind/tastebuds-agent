@@ -8,7 +8,7 @@ description: Read a member's circles, audience, and the profiles friends have sh
 ## The tools
 
 - `my_circles` — the member's circles and who is in them. Membership in a circle is visible even for people who have shared nothing.
-- `my_audience` — who the member shares each section of *their own* profile with. Report-only: sharing changes happen only in the web app, by the member.
+- `my_audience` — who the member shares each section of *their own* profile with. Report-only: this tool never changes sharing. (The one agent path that can is `sharing_change`, and only under the member's live confirmation of the exact change.)
 - `shared_with_me` — the profile sections friends have shared with the member, under exactly the rules the member reads them by.
 - `gift_ideas` — one person's shared sections in full, as raw material for thinking about gifts for them.
 - `profile_watermarks` — timestamps only: when profiles shared with the member last changed. No content.

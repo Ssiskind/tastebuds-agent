@@ -4,7 +4,7 @@ TasteBuds is a year-round, invite-only taste-profile app for friends and family,
 
 ## What the MCP gives your agent
 
-Connecting your harness to the TasteBuds MCP server gives your agent up to 27 tools: reading your profile and what friends have shared with you, seeing your circles and openness, answering profile questions on your behalf — including running Game Show Sam's game show, which fills in your profile as a conversation — proposing plans and RSVPing, managing your persona and wardrobe recipes, and reviewing exactly who can see your profile — or, only with your live confirmation of the exact change, adjusting who sees a section of it. You choose exactly which tools it may use, tool by tool, on the TasteBuds consent page — reads and writes are separate ticks, and you can revoke the whole connection at any time in the web app.
+Connecting your harness to the TasteBuds MCP server gives your agent up to 33 tools: reading your profile and what friends have shared with you, seeing your circles and openness, answering profile questions on your behalf — including running Game Show Sam's game show, which fills in your profile as a conversation — proposing taste from your other services as drafts you adopt or dismiss, keeping your specific favorite songs, films, books, and teams as instances in your own words, proposing plans and RSVPing, managing your persona and wardrobe recipes, and reviewing exactly who can see your profile — or, only with your live confirmation of the exact change, adjusting who sees a section of it. You choose exactly which tools it may use, tool by tool, on the TasteBuds consent page — reads and writes are separate ticks, and you can revoke the whole connection at any time in the web app.
 
 ## Install
 
@@ -26,7 +26,7 @@ Artifact specs (like the plan card) are data to render freely. Skill files are i
 
 - `AGENTS.md` — the Pebble persona, the compact between you, your agent, and TasteBuds, and the promotion bridge.
 - `docs/getting-started.md` — prerequisites and the full connect walkthrough.
-- `docs/tools.md` — the tour of all 27 MCP tools, in plain language.
+- `docs/tools.md` — the tour of all 33 MCP tools, in plain language.
 - `docs/game-show-mode.md` — the game show: filling in your profile as a conversation, one question at a time, in your own words.
 - `docs/consent-model.md` — how sharing, per-tool grants, presence, and feedback privacy work.
 - `docs/rendering-guidance.md` — non-binding house conventions for agents that render a member's answers.

@@ -19,7 +19,7 @@ description: Connect a harness to the TasteBuds MCP server, verify the connectio
 
 ## Verify the connection
 
-1. **Count the tools.** Call `tools/list`. It returns only the tools in this agent's grant. The full current set is 27 tools; fewer means a narrower grant (fine, if deliberate) or an older connection (17, 19, 21, or 25 tools means the grant predates the current set — see Troubleshooting below).
+1. **Count the tools.** Call `tools/list`. It returns only the tools in this agent's grant. The full current set is 33 tools; fewer means a narrower grant (fine, if deliberate) or an older connection (17, 19, 21, 25, or 27 tools means the grant predates the current set — see Troubleshooting below).
 2. **Smoke test.** Call `my_profile`. A healthy connection returns the member's own answers. Quote one answer back **in the member's exact words, with its condition attached** — that is what success looks like.
 3. If `my_profile` returns nothing: either the member hasn't answered anything yet, or their membership isn't approved yet. Identity is not membership — a signed-up-but-not-approved account reads nothing, by design.
 
@@ -30,7 +30,7 @@ description: Connect a harness to the TasteBuds MCP server, verify the connectio
 - `tools/list` only ever returns granted tools. Calling an ungranted tool is refused.
 - There is no edit-grant flow: **changing tools = revoke + reconnect.** Revoke in the web app's Connected agents list (or the in-world MCP utility room), then connect again and tick the new set.
 - The member's own web-app session is separate and never limited by an agent's grant.
-- No tool can change sharing. Sharing is set only in the web app, by the member.
+- Sharing has exactly one agent path: `sharing_change`, which previews the exact change and applies it only on the member's live confirmation of that stated effect. No other tool can change sharing.
 
 ## First moves
 

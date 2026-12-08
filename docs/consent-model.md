@@ -67,7 +67,7 @@ A member may keep an **emergency card**: an "in case of emergency" list in their
 
 - It is **off by default** and is never part of sharing a section or any bulk share.
 - It is shared only with **named individuals**, one person at a time — never with a circle.
-- Grants and contents are managed **only in the web app**, like all sharing.
+- Grants and contents are managed **only in the web app**.
 - It lives in exactly two human places: the owner's medicine cabinet (visible to a visitor only if that visitor holds a personal grant — otherwise, by the existence rule, it isn't there) and the phone's person screen, under the same grant.
 - **No agent tool reads it — not another member's card, and not your own either.** If your person needs their meds coordinated, that runs on their own records in your harness, not through TasteBuds. If a person tells you something that belongs on their card, the bridge applies: offer once, and if they say yes, walk them to the web app to write it — you cannot write it for them.
 

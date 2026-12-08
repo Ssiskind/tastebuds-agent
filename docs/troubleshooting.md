@@ -1,6 +1,6 @@
 # Troubleshooting
 
-## My agent shows fewer tools than the current set of 27
+## My agent shows fewer tools than the current set of 33
 
 Your connection is older than the current tool set — the grant was made when fewer tools existed, so `tools/list` returns the older, smaller grant. Fix: **revoke and reconnect.** In the web app, open the Connected agents list, revoke this agent, then connect again and tick the tools on the consent page. The new grant covers the current set and `tools/list` refreshes.
 

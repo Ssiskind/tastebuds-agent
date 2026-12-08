@@ -1,4 +1,4 @@
-# The tool tour — all 27 TasteBuds MCP tools
+# The tool tour — all 33 TasteBuds MCP tools
 
 These are the plain-language labels and consequence lines from the TasteBuds consent page — the same words you see when you tick the boxes. **Read** tools only read and are pre-ticked on the consent page. **Write** tools change something and start unticked.
 
@@ -69,6 +69,44 @@ These are the plain-language labels and consequence lines from the TasteBuds con
 **Label:** Add, change, or clear answers on your profile
 **Consequence:** It could add an answer you never wrote, or clear one you did.
 **Cannot:** Change who sees your answers, or touch anyone else's profile.
+
+## Taste drafts — proposals from your other services
+
+Your agent can watch what you are *already judging* elsewhere — a track you loved on Last.fm, a film you rated on Letterboxd, an artist you followed on Spotify, a video you liked on YouTube, a place you reviewed on Yelp — and propose it as TasteBuds material. Proposals land as **drafts** in your ingestion inbox. A draft is **not an answer**: it renders nowhere — not on your profile, not in your house, not in the game show, not in anyone's recommendations — and nobody can see it but you. It becomes an answer only when you adopt it. See [consent-model.md](consent-model.md).
+
+### `ingest_propose` — Write
+**Label:** Propose taste from your other services as drafts in your inbox
+**Consequence:** It can file drafts drawn from actions you took on your other services into your ingestion inbox, each with the question it would file under. It runs in your own harness, with your own credentials for those services — TasteBuds never sees a third-party credential and never scrapes anything itself.
+**Cannot:** Put anything on your profile — a draft is not an answer and becomes one only when you adopt it — see anyone else's drafts, or re-propose something you dismissed: a dismissal is final.
+
+### `ingest_list` — Read
+**Label:** See the taste drafts waiting in your inbox
+**Consequence:** It can list your drafts with the question each would file under, the words that would be filed, and the strength the shared mapping tables propose (a rating's strength comes from the rating bands; a middling rating proposes none).
+**Cannot:** See anyone else's drafts, or adopt or dismiss anything.
+
+### `ingest_resolve` — Write
+**Label:** Adopt or dismiss one of your taste drafts, on your decision
+**Consequence:** Adopting writes the draft onto your profile as an ordinary answer item; dismissing files it away for good. Where the draft came from stays on the draft record — provenance never follows the answer onto your profile.
+**Cannot:** Turn a draft into a Show Up For Me statement or a Know Before boundary — those are your own words, written by hand, and that adoption is refused with the reason why — or resolve anyone else's drafts.
+
+## Favorite instances — the specific things
+
+Some favorites are *instances*: one specific song, album, film, episode, TV show, video, book, comic, podcast episode, game, performance, author, director, artist, channel, station, or team, named in your exact words and filed under its media kind (`media:<kind>`). An instance may link to a parent favorite — an episode part-of its show, a film adaptation-of its book, a team that plays its sport. The link is neutral structure: **stance never travels along a link.** Loving the book says nothing about the film; each instance carries only the stance you stated for that instance.
+
+### `add_favorite_instance` — Write
+**Label:** Add one specific favorite — a song, film, book, episode, game, team — in your exact words
+**Consequence:** It can add a named instance to your profile under its media kind, optionally linked to a parent favorite, with a distinguisher ("the BBC one") becoming part of the stored title when you use one to tell siblings apart.
+**Cannot:** Copy a stance from a parent or sibling, infer one you didn't state, or add anything to anyone else's profile. Instances your agent spotted on your other services are never added directly — they arrive as drafts (above) and land here only when you adopt them.
+
+### `list_favorite_instances` — Read
+**Label:** See your favorite instances, grouped by kind, each with its own stance
+**Consequence:** It can read back your instances, each with its own stored stance and its link where one exists.
+**Cannot:** Summarize a linked cluster with a parent's stance or an aggregate, or see anyone else's instances.
+
+### `remove_favorite_instance` — Write
+**Label:** Remove one of your favorite instances
+**Consequence:** It can remove one instance, by its kind and its exact stored title.
+**Cannot:** Touch the favorites linked to or from the one removed — each favorite stands on its own — or remove anyone else's.
 
 ## The game show — filling in your profile as a conversation
 
