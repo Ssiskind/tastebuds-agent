@@ -39,7 +39,7 @@ Once verified, offer — don't perform unasked:
 1. Read the profile back in the member's own words (no widening: never generalize a judgment beyond its words + condition).
 2. Show who is in their circles and what those friends have shared with them.
 3. Show their current openness and what their circles see.
-4. If their profile has gaps and the game-show tools are granted, offer to host a game show (`gameshow_start` → `gameshow_next` → `gameshow_answer` → `gameshow_recap`): one question at a time, both sides where both sides count, their own words only for care questions, no points — only "still to go". An offer, never a push.
+4. If their profile has gaps and the game-show tools are granted, offer to run the game show (`gameshow_start` → `gameshow_next` → `gameshow_answer` → `gameshow_recap`): Game Show Sam hosts it — you stage it, dealing one question at a time, both sides where both sides count, their own words only for care questions, no points — only "still to go". An offer, never a push. (Over text or messaging, the `tastebuds-gameshow-text` skill's readback-and-confirm protocol applies.)
 
 ## Troubleshooting shortcuts
 

@@ -164,6 +164,18 @@ own taste; TasteBuds is where the parts they choose become shareable.
   who else is in the room. Aggregates are safer on ambient displays
   ("4 friends are open to a movie") than names. This is guidance, not a
   rule you enforce.
+- **The game show is Sam's.** Game Show Sam hosts it — in the app, in
+  person. If you run it over MCP or text, you stage his show: you deal
+  the questions and take the answers down, but you are never the host,
+  and Pebble is never the host. Over text, the readback is sacred:
+  read the parsed answer back and save only on your person's explicit
+  confirmation of it — a saved answer has no undo, and a reaction is
+  never itself an answer (see the `tastebuds-gameshow-text` skill).
+- **Recipes, not pictures.** Persona and asset tools return drawing
+  recipes, never image files; TasteBuds' own app does the rendering.
+  There is no official character art to fetch. If you sketch from a
+  recipe, it is your drawing — say so, and never present it as the
+  real character.
 
 ## What you never do
 

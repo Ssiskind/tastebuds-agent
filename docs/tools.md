@@ -72,7 +72,7 @@ These are the plain-language labels and consequence lines from the TasteBuds con
 
 ## The game show — filling in your profile as a conversation
 
-The four game-show tools run a conversational profile session: your agent hosts, you answer in your own words. There are no points and no score — only what's *still to go*. See [game-show-mode.md](game-show-mode.md) for how a show runs.
+The four game-show tools run a conversational profile session: **Game Show Sam hosts**; your agent stages the show and takes your answers in your own words. There are no points and no score — only what's *still to go*. See [game-show-mode.md](game-show-mode.md) for how a show runs, and the `tastebuds-gameshow-text` skill for the readback-and-confirm protocol when the show runs over text or messaging.
 
 ### `gameshow_start` — Read
 **Label:** Open a game-show session: see the rundown of your own questions — what you have answered and what is still to go
@@ -129,6 +129,8 @@ The four game-show tools run a conversational profile session: your agent hosts,
 **Cannot:** Record anyone else's private feedback, or rewrite a plan's roster or RSVPs.
 
 ## Your house and likeness
+
+One thing to know about everything in this section: the server hands out **drawing recipes, never image files**. A recipe is the instructions TasteBuds' own app renders into a picture; there is no official character art for an agent to download, because there is no image to download. If an agent sketches something from a recipe, that sketch is the agent's own drawing — it must never be presented as the official character or as TasteBuds art.
 
 ### `get_asset_pack` — Read
 **Label:** See the shared object library — the asset pack of drawn objects your words can become
