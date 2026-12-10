@@ -21,7 +21,7 @@ You share each section separately, with a person or with a circle. Someone may s
 
 Effective access resolves as the union of direct grants and every circle the person is in, minus any per-person exception — **deny beats grant**, so an exception blocks a section even when a circle would share it. The per-person view prints the result and its source on every line.
 
-<img src="../assets/sharing-per-person-priya.png" alt="The Sharing page for Priya Raman, priya@example.com, with the reason printed on every line: Enjoy, Eat and Drink, and Do Together on via Friends; Wish For off, blocked by your exception, differing from the circle default; Show Up For Me on, direct; Know Before not shared. Sample data." width="720">
+<img src="../assets/sharing-per-person-priya.svg" alt="The Sharing page for Priya Raman, priya@example.com, with the reason printed on every line: Enjoy, Eat and Drink, and Do Together on via Friends; Wish For off, blocked by your exception, differing from the circle default; Show Up For Me on, direct; Know Before not shared. Sample data." width="720">
 
 *One person, six sections, the reason on every line (sample data; priya@example.com is fictional). Wish For would come via the Friends circle, but a per-person exception blocks it — deny beats grant. A switch off is a revoke, and it takes effect immediately.*
 
@@ -179,7 +179,7 @@ Post-plan feedback belongs to the member who wrote it, full stop:
 
 A recommendation sent to a person or a circle arrives as a proposal — they decide. Accepting it makes it an anticipated item, never a judgment they already hold; trying the thing is what turns it into their own judgment, in their own words.
 
-<img src="../assets/send-a-pebble.png" alt="The fake phone's Send a pebble form: Recommend something to a person or a circle. It arrives as a proposal — they decide, with dropdowns for who it's for and the kind of favorite. Sample data; the form is empty and continues below the screen." width="390">
+<img src="../assets/send-a-pebble.svg" alt="The fake phone's Send a pebble form: Recommend something to a person or a circle. It arrives as a proposal — they decide, with dropdowns for who it's for and the kind of favorite. Sample data; the form is empty and continues below the screen." width="390">
 
 *A recommendation is a pebble, not a fact (sample data, empty form). It arrives as a proposal; accepting it makes it an anticipated item, and trying the thing is what turns it into their own judgment.*
 
