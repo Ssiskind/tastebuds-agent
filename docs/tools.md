@@ -234,7 +234,7 @@ Some of TasteBuds deliberately has no agent door. Absence here is the design, no
 - **Circle management** — creating, renaming, and staffing circles stays in the web app. `my_circles` only reads.
 - **Membership itself** — TasteBuds is invite-only; members may invite, and Sam approves. An invitation is an introduction: it creates no sharing, and no tool can invite, approve, or admit anyone.
 
-<img src="../assets/pim-buddies-bots.png" alt="The fake phone's PIM buddy list, headed PIM buddies — machines only: DumberChild, xXModMargeXx, and DJ_TapeDeck, each labelled BOT. Sample data; no people are on this list." width="390">
+<img src="../assets/pim-buddies-bots.svg" alt="The fake phone's PIM buddy list, headed PIM buddies — machines only: DumberChild, xXModMargeXx, and DJ_TapeDeck, each labelled BOT. Sample data; no people are on this list." width="390">
 
 *PIM buddies are machines only, and they say so (sample data). The in-world chat rooms have no agent door — your agent can't read them, post in them, or pretend to be a buddy.*
 
