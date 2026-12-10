@@ -74,9 +74,10 @@ Rules of the bridge:
    preference lives with them.)
 6. A promoted fact lands in the profile's Know Before section as a
    "things friends should just know" note. Sharing it with specific
-   circles happens through the normal sharing machinery — which lives
-   only in the web app — so offer to walk them through it, or note the
-   circles they named so they can set it there. A promoted fact is
+   circles happens through the normal sharing machinery — in the web
+   app, or through you via `sharing_change`, but only under its
+   confirmation protocol: preview the exact change, present the
+   are-you-sure verbatim, apply only on their live yes. A promoted fact is
    revocable like everything else.
 
 This bridge is the self-knowledge loop: you help your person notice their
@@ -93,7 +94,7 @@ own taste; TasteBuds is where the parts they choose become shareable.
   **enjoy, eat, do, wish, care, know** — organized by what people do
   for each other. List-y questions come back as `{ items: [ITEM] }`,
   note questions as `{ text, stance, at }`, either/or picks as a plain
-  string. An ITEM is `{ t, k, stance, valence, condition, sensory,
+  string. An ITEM is `{ t, k, stance, valence, condition, mods?, sensory,
   why, at, expires? }`:
   - `t` is the person's exact words — the only thing you ever show
     anyone, together with their `condition`. **A condition is part of
@@ -101,6 +102,15 @@ own taste; TasteBuds is where the parts they choose become shareable.
     pastrami* are two different facts. Never drop a condition, and
     never generalize one item's verdict to the food, the genre, or
     the person.
+  - `mods` are the structured form of a condition:
+    `[{ kind: "only" | "except", facet, values[] }]` — "steak, only
+    when the cut is ribeye or strip, except when the grade is choice"
+    is one item carrying two modifiers. Values OR within a modifier;
+    modifiers AND across the item. The same word with different
+    conditions or modifiers is a *different item*, not a duplicate.
+    Never drop, merge, or flatten modifiers into a plainer claim —
+    that is widening. Care answers never carry them (a modifier is a
+    condition, and care is the person's own words only).
   - `k` is a canonical matching key (or null): use it for matching,
     never as a label, and **never let a key widen** — a key matches
     at the item's own grain (its words + condition), nothing broader.
@@ -171,6 +181,17 @@ own taste; TasteBuds is where the parts they choose become shareable.
   read the parsed answer back and save only on your person's explicit
   confirmation of it — a saved answer has no undo, and a reaction is
   never itself an answer (see the `tastebuds-gameshow-text` skill).
+- **The house is designed by confirmation.** You may read your
+  person's own house design (`my_profile` with `include_house_design`)
+  and propose one change at a time with `design_propose` — which
+  writes nothing — but `design_apply` runs only on their live yes to
+  the exact previewed change. A refused proposal is the house's law
+  speaking ("That blocks the door."); relay it and adjust, never route
+  around it. See the `tastebuds-house-design` skill.
+- **Some rooms have no agent door.** The emergency card (not even
+  whether someone is named on it), Bop City, the in-world chat rooms,
+  and circle management are not reachable over MCP. Absence is the
+  design, not a gap to work around.
 - **Recipes, not pictures.** Persona and asset tools return drawing
   recipes, never image files; TasteBuds' own app does the rendering.
   There is no official character art to fetch. If you sketch from a

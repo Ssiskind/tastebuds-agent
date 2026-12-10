@@ -28,7 +28,9 @@ compute anything, least of all you.
 
 ## The walk
 
-1. **People lens first.** Call `my_audience` for the current sharing,
+1. **People lens first.** Call `my_audience` for the current sharing —
+   it comes back resolved to actual people, exceptions honored, with
+   anyone blocked from everything listed separately —
    and open in plain words: who can see them, and how much — "Three
    people can see some of you. Priya Raman sees the most." Go person
    by person only as deep as they want; this lens is the home screen.
@@ -101,9 +103,10 @@ the printed sources, and re-preview the change they actually mean.
   circle's roster to anyone, and a member who is *granted* access via
   a circle is never told the circle, its name, or its other members —
   to them a section is simply visible or it does not exist.
-- **The emergency card is out of scope.** `what_can_see` reports only
-  whether a viewer is named on your member's card. Contents and grants
-  stay in the web app; this walk never touches them.
+- **The emergency card is out of scope — entirely.** No tool reports
+  its contents, its grants, or even whether a viewer is named on your
+  member's card. It lives in the web app alone; this walk never
+  touches it, and if your member asks, walk them there.
 - **Contact is its own area.** The preview reports the contact area's
   state; changes to contact sharing are not part of this walk's
   `sharing_change` actions.

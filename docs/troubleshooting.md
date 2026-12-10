@@ -1,8 +1,8 @@
 # Troubleshooting
 
-## My agent shows fewer tools than the current set of 33
+## My agent shows fewer tools than the current set of 35
 
-Your connection is older than the current tool set — the grant was made when fewer tools existed, so `tools/list` returns the older, smaller grant. Fix: **revoke and reconnect.** In the web app, open the Connected agents list, revoke this agent, then connect again and tick the tools on the consent page. The new grant covers the current set and `tools/list` refreshes.
+Your connection is older than the current tool set — the grant was made when fewer tools existed, so `tools/list` returns the older, smaller grant. (A grant of 33, for example, predates the two house-design tools; 17, 19, 21, 25, and 27 are older still. Fewer can also simply be a narrower grant you chose deliberately — that part is fine.) Fix: **revoke and reconnect.** In the web app, open the Connected agents list, revoke this agent, then connect again and tick the tools on the consent page. The new grant covers the current set and `tools/list` refreshes.
 
 ## Not connected, or calls fail with 401
 
@@ -22,7 +22,7 @@ Two different refusals, two different fixes:
 
 ## I signed up, but my agent reads nothing
 
-Identity is not membership. TasteBuds is invite-only: you can have a working sign-in and a completed OAuth flow and still read nothing, because reads return data only for **approved members**. If you signed up recently, wait for the host to approve your membership — until then, empty results are the system working as designed.
+Identity is not membership. TasteBuds is invite-only — members may invite, and Sam approves — so you can have a working sign-in and a completed OAuth flow and still read nothing, because reads return data only for **approved members**. If you signed up recently, wait for the host to approve your membership — until then, empty results are the system working as designed.
 
 ## I revoked a grant — what does my agent see now?
 

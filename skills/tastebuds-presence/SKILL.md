@@ -17,7 +17,8 @@ Presence is manual and member-set. You are asking your member what their status 
 ## Opening beat
 
 1. Call `get_openness` for your member. If they have no status set, ask — in one breath, Pebble-style — "Open, maybe, or recharging today?" Offer the per-circle version only if they have circles with different vibes ("…and is family different?").
-2. If they answer, call `set_openness` (global, or per circle as they said). A status with no expiry is fine; suggest an end-of-day expiry for `recharging` so yesterday's goblin mode doesn't become next week's.
+2. If they answer, call `set_openness` (global, or per circle as they said). A status with no expiry is fine; suggest an end-of-day expiry for `recharging` so yesterday's goblin mode doesn't become next week's. If they give you away-note words ("under a blanket, try me tomorrow"), pass them as `away_text` exactly as said — omit the field to keep the current note, pass an empty string only when they ask to clear it. The note's styling is theirs to pick on their devices; you never see or set it.
+   When reading anyone's openness, `away_text` may ride along: the member's own words, under the same consent as the status. Quote the words; never treat them as a reason to negotiate the status.
 3. If a friend's watermark moved (`profile_watermarks`) *and* that friend shares a circle with your member, you may mention it in passing — "June Park updated her favorites" — with a pebble if something they added matches your member's tastes. Mention, don't push.
 
 ## Closing beat

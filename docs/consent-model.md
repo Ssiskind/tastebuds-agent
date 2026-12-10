@@ -4,6 +4,8 @@
 
 An agent connected to your account calls the tools **as you**, under your identity. It sees only what you see, and the database enforces the same sharing rules on its calls as on yours in the web app. There is no agent back door and no elevated view.
 
+Membership itself is human-gated: TasteBuds is **invite-only; members may invite, and Sam approves** every member personally. An invitation is an introduction, nothing more — it creates no sharing rows, grants the inviter no view of the new member, and no agent tool can invite, approve, or admit anyone.
+
 ## Section-level sharing
 
 Every profile has six sections:
@@ -30,8 +32,10 @@ Two tools carry the sharing surface into your agent (see the
   preview. Caller-scoped and read-only: it resolves what one viewer
   can see of **your** profile — each of the six sections with its
   source (`direct`, `via:<circle name>`, `blocked` by your per-person
-  exception, or `none`), the contact area's state, and whether the
-  viewer is named on your emergency card — plus a plain-words summary.
+  exception, or `none`), and the contact area's state — plus a
+  plain-words summary. It says nothing about your emergency card:
+  not its contents, not its grants, not even whether the viewer is
+  named on it.
   It can only ever answer about the caller's own graph.
 - **`sharing_change`** — the one agent write path for sharing, under
   Sam's confirmation protocol (ruled 2026-12-07). Called without a
@@ -69,7 +73,7 @@ A member may keep an **emergency card**: an "in case of emergency" list in their
 - It is shared only with **named individuals**, one person at a time — never with a circle.
 - Grants and contents are managed **only in the web app**.
 - It lives in exactly two human places: the owner's medicine cabinet (visible to a visitor only if that visitor holds a personal grant — otherwise, by the existence rule, it isn't there) and the phone's person screen, under the same grant.
-- **No agent tool reads it — not another member's card, and not your own either.** If your person needs their meds coordinated, that runs on their own records in your harness, not through TasteBuds. If a person tells you something that belongs on their card, the bridge applies: offer once, and if they say yes, walk them to the web app to write it — you cannot write it for them.
+- **No agent tool reads it — not another member's card, and not your own either, and not even its metadata.** No tool reports whether a card exists, who is named on it, or whether a given viewer holds a grant. (An early version of the sharing preview reported that last fact; Sam ruled it removed, and the server no longer reads the card's tables at all.) If your person needs their meds coordinated, that runs on their own records in your harness, not through TasteBuds. If a person tells you something that belongs on their card, the bridge applies: offer once, and if they say yes, walk them to the web app to write it — you cannot write it for them.
 
 ## Ingestion drafts are yours alone — and they are not answers
 
@@ -82,7 +86,7 @@ Your agent can watch what you are *already judging* on your other services — a
 
 ## Presence is yours alone to set
 
-Openness (open / maybe / recharging, overall or per circle) is manual and member-set. Your agent can set it for you **only** if you granted it `set_openness`, and only as you direct. Nobody else — and nobody else's agent — can set, override, or negotiate your status. A recharging member's breakthrough conditions are stated by the member and are sacred: they are the whole answer anyone gets, never the reason behind the status.
+Openness (open / maybe / recharging, overall or per circle) is manual and member-set. Your agent can set it for you **only** if you granted it `set_openness`, and only as you direct. A status may carry an away note in the member's own words (`away_text`), shared under exactly the same consent as the status; agents see the words only, never the note's styling, and your agent may set or clear your own note only as you direct. Nobody else — and nobody else's agent — can set, override, or negotiate your status. A recharging member's breakthrough conditions are stated by the member and are sacred: they are the whole answer anyone gets, never the reason behind the status.
 
 ## The promotion bridge
 
@@ -102,7 +106,10 @@ Profile answers are items, and a few rules govern every one of them:
 
 - **Exact words.** An item's text is the member's own words, and that — together with its condition — is the only thing anyone shows anyone.
 - **Conditions are part of the judgment.** "Mustard" hated on turkey and loved with pastrami are two different facts. Never drop a condition.
-- **No widening.** Never generalize a judgment beyond its words + condition: not to the food, the genre, the activity, or the person.
+- **Modifiers are conditions with structure.** An item may carry `mods`: `[{ kind: "only" | "except", facet, values[] }]` — "steak, only when the cut is ribeye or strip, except when the grade is choice." Values OR within a modifier; modifiers AND across the item. Caps: 6 modifiers, 8 values each, 40 characters per facet or value. The same word with different conditions or modifiers is a different item, never a duplicate to merge. Care answers refuse modifiers outright — a modifier is a condition, and care is the member's own words only.
+- **No widening.** Never generalize a judgment beyond its words + condition + modifiers: not to the food, the genre, the activity, or the person. Dropping or flattening a modifier is widening.
+- **Naming is self-scoped.** An agent may set your own display name and your own home's name (`my_profile`), and rename a plan you created (`record_outcome`) — your words, your things only. There is no way to name another person, another household, or someone else's plan, and circles are named and managed in the web app alone.
+- **No opinion yet is a real state.** In the app a member can say they don't have an opinion about a taste or wish question yet, and it settles quietly. MCP carries no field for it, so an agent can neither read nor set it — and must never treat an unanswered question as a gap to nag about, or infer a judgment to fill it.
 - **Stance.** Items are *judged* (experienced and evaluated), *anticipated* (a prediction — wishes live here; fallible and perishable), or *factual* (sizes, allergies, dates — no judgment at all).
 - **Valence only when stated.** Love / like / dislike / no-go is shown only if the member actually stated it. An item with no stated valence renders with **no** strength label — the system never invents one.
 - **Sensory items are boundary-grade.** Items about volume, texture, light, crowds, and similar are boundaries, not preferences to negotiate. Never propose "just try it once" around one. The same goes for hard no's in Know Before.

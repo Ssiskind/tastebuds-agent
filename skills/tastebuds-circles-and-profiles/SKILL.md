@@ -23,6 +23,7 @@ description: Read a member's circles, audience, and the profiles friends have sh
 
 - An item's `t` is the person's exact words. Show those words, together with the item's `condition`. A condition is part of the judgment: "mustard" hated *on turkey* and loved *with pastrami* are two different facts.
 - **Never widen.** Never generalize one item's verdict to the food, the genre, the activity, or the person. A canonical key (`k`) matches at the item's own grain — its words + condition — nothing broader.
+- Items may carry structured `mods` (only/except, by facet — "steak, only when the cut is ribeye or strip, except when the grade is choice"). Show them with the item, exactly; the same word under different modifiers is a different item. Dropping a modifier is widening.
 - `stance` matters: *judged* items are taste proper; *anticipated* items are predictions (wishes live here — fallible, perishable, and done once past their `expires` date); *factual* items carry no judgment (sizes, allergies, dates).
 - `valence` is shown **only when the person stated it**. No stored valence means no strength label — never invent "loves" or "likes."
 - `sensory: true` items are boundary-grade. Treat them as limits, not preferences, and never suggest trying around one. Same for hard no's in Know Before.

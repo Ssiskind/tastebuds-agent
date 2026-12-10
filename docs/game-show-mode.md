@@ -15,9 +15,9 @@ A show is **stateless** — the server keeps no session. The rundown is derived 
 
 The section a question lives in decides what a correct answer looks like. The server enforces this — an out-of-shape answer is refused with an explanation, never quietly fixed.
 
-- **Taste** (Enjoy, Eat & Drink, Do Together, Wish For): *both sides count.* One answer can carry what you love, what you like, **and** what you can't stand — each item with its own rating (love / like / dislike / no-go), its condition ("mustard — loved with pastrami, hated on turkey"), and its why. A rating is stored only when you actually state it; the show never invents one for you.
-- **Care** (Show Up For Me): *your own words only — no ratings.* "When I'm sick, what I want is…" doesn't take a love/like score, and the show won't attach one. A care answer submitted with a rating or a condition is refused, with the reason spelled out.
-- **Boundaries** (Know Before): *plain statements.* A boundary is stated, not negotiated — "no surprise parties," plus a condition or a why if you have one. Ratings and sensory flags come only from the question's own presets; an invented rating is refused.
+- **Taste** (Enjoy, Eat & Drink, Do Together, Wish For): *both sides count.* One answer can carry what you love, what you like, **and** what you can't stand — each item with its own rating (love / like / dislike / no-go), its condition ("mustard — loved with pastrami, hated on turkey"), and its why. Conditions can also be structured **modifiers** (`mods`): only/except, by facet — "steak, only when the cut is ribeye or strip, except when the grade is choice." Values OR within a modifier, modifiers AND across the item, and the same word under different conditions is a different item, not a duplicate. Your agent records modifiers exactly as you state them and never flattens them into a plainer claim. A rating is stored only when you actually state it; the show never invents one for you.
+- **Care** (Show Up For Me): *your own words only — no ratings.* "When I'm sick, what I want is…" doesn't take a love/like score, and the show won't attach one. A care answer submitted with a rating, a condition, or a modifier is refused, with the reason spelled out — a modifier is a condition, and care doesn't take conditions.
+- **Boundaries** (Know Before): *plain statements.* A boundary is stated, not negotiated — "no surprise parties," plus a condition, structured modifiers, or a why if you have one. Ratings and sensory flags come only from the question's own presets; an invented rating is refused.
 
 ## Playing over text or messaging
 
@@ -35,4 +35,5 @@ In a chat surface (iMessage, SMS, any messaging thread) the show runs by message
 
 - The show only ever touches **your own** profile. There is no version of it that reads, deals, or answers anyone else's questions.
 - Skipping is a complete move. An unanswered question simply stays on the still-to-go list — it is not shown to anyone as missing, because nobody else can see your rundown at all.
+- "I don't have an opinion about that yet" is also a complete move. In the app that state settles quietly; over MCP there is no field for it, so your agent saves nothing, infers nothing, and doesn't keep asking.
 - `gameshow_answer` is a **write** tool; the other three are reads. On the consent page they sit together in "The game show" group — tick the write only if you want your agent recording answers as you play.

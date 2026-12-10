@@ -41,3 +41,12 @@ The first three are the **first things to try** from [../docs/getting-started.md
 
 19. "Visit Tomás Herrera's house with what he's shared with me: what's in his freezer, and what's on his record console? Only what's actually there for me to see."
 20. "Render Aiko Tanaka's shared answers as her house — her words as the labels, her colors as the palette by the easel. If a section isn't shared with me, it doesn't exist in the render."
+
+## Your house, your names, your away note
+
+21. "Read my house design and tell me how my Library is arranged right now. Don't change anything yet."
+22. "Propose moving the reading chair in my Library somewhere quieter. Show me the exact change in plain words and give me the preview link so I can see the room — apply nothing until I say yes."
+23. "If the house refuses that design, tell me the law it cited, in its own words, and propose something that respects it."
+24. "Name my home 'Rose Manor' — and confirm that's what the street sign will show."
+25. "Set me to recharging until tomorrow morning, with the away note 'under a blanket — try me tomorrow.' My words exactly."
+26. "I like steak only when the cut is ribeye or strip, and not when the grade is choice. Save that with both conditions attached, and read it back to me before you do."

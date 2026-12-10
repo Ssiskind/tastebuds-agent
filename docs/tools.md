@@ -1,4 +1,4 @@
-# The tool tour — all 33 TasteBuds MCP tools
+# The tool tour — all 35 TasteBuds MCP tools
 
 These are the plain-language labels and consequence lines from the TasteBuds consent page — the same words you see when you tick the boxes. **Read** tools only read and are pre-ticked on the consent page. **Write** tools change something and start unticked.
 
@@ -16,8 +16,8 @@ These are the plain-language labels and consequence lines from the TasteBuds con
 
 ### `my_profile` — Read
 **Label:** Read your profile answers
-**Consequence:** It can read every answer on your own profile — including parts you have not shared with anyone.
-**Cannot:** See anyone else's profile, or change any answer.
+**Consequence:** It can read every answer on your own profile — including parts you have not shared with anyone — and, when asked (`include_house_design`), your own house's design: its saved furniture arrangements and floor plan, room sizes and place names. This is also your own naming surface: passing `display_name` sets your own member name (the name neighbors see — your own words, never blank, never derived from your email), and `household_name` names your own home (40 characters max; an empty string clears it back to the derived label). Omit both and it only reads.
+**Cannot:** See anyone else's profile or house design, change any answer, or name anyone else — the two name fields are strictly self-scoped; there is no way to point them at another person or another household.
 
 ### `profile_watermarks` — Read
 **Label:** See when profiles shared with you were last updated — timestamps only, no content
@@ -28,13 +28,13 @@ These are the plain-language labels and consequence lines from the TasteBuds con
 
 ### `my_audience` — Read
 **Label:** See who you share each part of your profile with
-**Consequence:** It can see the names of everyone you share each part of your profile with.
+**Consequence:** It can see your audience *resolved*: each actual person who can effectively see any of your six sections, with the sections they can see and the source of each (directly, or via one of your circles). Circle grants resolve to the people in the circle, never the circle itself; your per-person exceptions are honored, and anyone an exception blocks from everything is listed separately under `blocked`, seeing nothing.
 **Cannot:** Change your sharing in any way — this tool only reports it. Sharing changes go through `sharing_change`, under your confirmation.
 
 ### `my_circles` — Read
 **Label:** See your circles and who is in them
 **Consequence:** It can see who belongs to your circles — including people who have shared nothing with it.
-**Cannot:** Add or remove circle members, or read the profile of a member who has shared nothing with you.
+**Cannot:** Create, rename, or manage circles — circle management stays in the web app, and no MCP tool carries it — add or remove circle members, or read the profile of a member who has shared nothing with you.
 
 ### `shared_with_me` — Read
 **Label:** Read the profile parts friends have shared with you
@@ -48,14 +48,14 @@ These are the plain-language labels and consequence lines from the TasteBuds con
 
 ### `get_openness` — Read
 **Label:** See openness — yours, and your circles' where you have agreed to share it
-**Consequence:** It can see whether you — and your circles, where you have agreed to share it — are open, maybe, or recharging.
-**Cannot:** See a circle's openness where sharing it wasn't agreed, see the reason behind anyone's status, or set anyone's openness.
+**Consequence:** It can see whether you — and your circles, where you have agreed to share it — are open, maybe, or recharging, together with the away-note *words* (`away_text`) where a member wrote one, under the same consent as the status itself.
+**Cannot:** See a circle's openness where sharing it wasn't agreed, see the reason behind anyone's status, see an away note's styling (that is a presentation layer for screens, never sent here), or set anyone's openness.
 
 ## Your sharing — the preview, and the one confirmed change
 
 ### `what_can_see` — Read
 **Label:** See exactly what one person can see of your profile — the "View as" preview
-**Consequence:** It can resolve what one named viewer can see of your profile — each of the six sections and where that access comes from (directly, via a circle, or blocked by your per-person exception) — plus whether that viewer is named on your emergency card. Never the card's contents.
+**Consequence:** It can resolve what one named viewer can see of your profile — each of the six sections and where that access comes from (directly, via a circle, or blocked by your per-person exception) — plus the contact area's state and a plain-words summary. It says nothing about your emergency card: no tool reports the card's contents, its grants, or even whether someone is named on it.
 **Cannot:** Answer about anyone else's sharing, see what you can see of other people, or change anything.
 
 ### `sharing_change` — Write
@@ -69,6 +69,8 @@ These are the plain-language labels and consequence lines from the TasteBuds con
 **Label:** Add, change, or clear answers on your profile
 **Consequence:** It could add an answer you never wrote, or clear one you did.
 **Cannot:** Change who sees your answers, or touch anyone else's profile.
+
+Items may carry **modifiers** (`mods`), the structured form of a condition: `[{ kind: "only" | "except", facet, values[] }]`. "I like steak when it's ribeye or strip, but not choice" is the word *steak* with an only-modifier on cut and an except-modifier on grade. Values OR within a modifier; modifiers AND across the item. Caps: 6 modifiers per item, 8 values per modifier, 40 characters per facet or value. The same word with different conditions or modifiers is a different item, not a duplicate — and an agent must never drop, merge, or flatten modifiers into a plainer claim. That would be widening the judgment past what was said. The same `mods` shape is accepted by `gameshow_answer` and `add_favorite_instance`; care answers refuse it (below).
 
 ## Taste drafts — proposals from your other services
 
@@ -95,7 +97,7 @@ Some favorites are *instances*: one specific song, album, film, episode, TV show
 
 ### `add_favorite_instance` — Write
 **Label:** Add one specific favorite — a song, film, book, episode, game, team — in your exact words
-**Consequence:** It can add a named instance to your profile under its media kind, optionally linked to a parent favorite, with a distinguisher ("the BBC one") becoming part of the stored title when you use one to tell siblings apart.
+**Consequence:** It can add a named instance to your profile under its media kind, optionally linked to a parent favorite, with a distinguisher ("the BBC one") becoming part of the stored title when you use one to tell siblings apart. Instances may carry the same structured `mods` as any item — only/except conditions, exactly as stated.
 **Cannot:** Copy a stance from a parent or sibling, infer one you didn't state, or add anything to anyone else's profile. Instances your agent spotted on your other services are never added directly — they arrive as drafts (above) and land here only when you adopt them.
 
 ### `list_favorite_instances` — Read
@@ -125,7 +127,7 @@ The four game-show tools run a conversational profile session: **Game Show Sam h
 ### `gameshow_answer` — Write
 **Label:** Record a game-show answer on your profile — both sides for taste questions, your own words only for care questions, plain statements for boundaries
 **Consequence:** It could record an answer in your words that you didn't quite say. The shape rules are enforced: care answers can't carry ratings, and boundaries can't be softened or given invented ratings.
-**Cannot:** Attach a rating to a care answer, invent a rating for a boundary, change who sees your answers, or touch anyone else's profile.
+**Cannot:** Attach a rating, a condition, or a modifier (`mods`) to a care answer — a modifier is a condition, and care answers are your own words only, so the server refuses one with the reason — invent a rating for a boundary, change who sees your answers, or touch anyone else's profile. Taste and boundary answers may carry `mods`; see `answer_question` above.
 
 ### `gameshow_recap` — Read
 **Label:** Close a game-show session: what you answered since it started, and what is still to go
@@ -136,8 +138,8 @@ The four game-show tools run a conversational profile session: **Game Show Sam h
 
 ### `set_openness` — Write
 **Label:** Set your openness status (open / maybe / recharging), per circle or overall
-**Consequence:** It could set you to 'recharging' while you're in a meeting.
-**Cannot:** Set anyone else's openness, or override a status you set yourself in the web app without your direction.
+**Consequence:** It could set you to 'recharging' while you're in a meeting. It may also set your away note for that scope (`away_text`, your own words; omit it to keep the current note, pass an empty string to clear it).
+**Cannot:** Set anyone else's openness or away note, choose an away note's styling (that is picked on your own devices), or override a status you set yourself in the web app without your direction.
 
 ## Plans
 
@@ -163,8 +165,8 @@ The four game-show tools run a conversational profile session: **Game Show Sam h
 
 ### `record_outcome` — Write
 **Label:** Mark your plans as happened and note how the group reached its decision
-**Consequence:** It could mark a plan as having happened, and record how the group decided.
-**Cannot:** Record anyone else's private feedback, or rewrite a plan's roster or RSVPs.
+**Consequence:** It could mark a plan as having happened, and record how the group decided. This is also the plan's renaming surface: passing `title` renames a plan you created, in your own words.
+**Cannot:** Record anyone else's private feedback, rename a plan someone else created, or rewrite a plan's roster or RSVPs.
 
 ## Your house and likeness
 
@@ -206,3 +208,29 @@ One thing to know about everything in this section: the server hands out **drawi
 **Label:** Send feedback notes to Sam — ideas, bugs, or "the teaching wasn't clear"
 **Consequence:** It could send Sam a note — an idea, a bug, a complaint — that appears to come from you.
 **Cannot:** Read feedback (yours or anyone's), or send notes to other members.
+
+## Design your house
+
+Your house in TasteBuds is designed in the app — the in-app designer is called **Housewright** — and these two tools are the agent door into that same design, in the same mold as `sharing_change`: propose, preview, confirm, apply. There is no direct-write path. The read side is `my_profile` with `include_house_design` (above). The `tastebuds-house-design` skill carries the full protocol.
+
+### `design_propose` — Write
+**Label:** Propose a change to your house design — rearrange a room's furniture or redraw the floor plan — showing you the exact change in plain words first
+**Consequence:** It can work out a new arrangement for one of your rooms, or a new floor plan, and show it to you — a plain-words description and a link that stages it in your house so you can see it. Proposing changes nothing by itself. The preview carries a `confirmation_prompt` ("Are you sure? This will rearrange your Library: …"), the change as a line-by-line diff, a `preview_url` that stages the proposal in your app so you can *see* the room before deciding, and a confirmation token bound to you, your household, and the exact record, good for about ten minutes. One honest limit: a room that has never been arranged by hand is furnished by the app's solver, whose snapshot lives in the app — operations naming its existing pieces come back refused with a preview link that stages the change in the app instead. Adds and resets work anywhere.
+**Cannot:** Change anything by itself, design anyone else's house, or get a law-breaking design past the check — a proposal that blocks a door, hangs a piece on no wall, or makes a room unreachable comes back refused with the law's own reason ("That blocks the door.").
+
+### `design_apply` — Write
+**Label:** Apply a house-design change you already approved — only the exact change that was shown to you
+**Consequence:** It could rearrange your furniture or redraw your floor plan — but never silently, and never anything else: it can apply only a change `design_propose` already showed you, only the exact design you approved, and only when you say yes. The token is bound to you, your household, and the record's exact hash, so a different record, another member's token, or an expired token applies nothing. The write lands through the same membership-checked path the in-app designer's saves use.
+**Cannot:** Apply anything that wasn't previewed and confirmed in that conversation, touch another household's design, or bypass the design laws — they are re-checked at apply time.
+
+## What agents can't reach
+
+Some of TasteBuds deliberately has no agent door. Absence here is the design, not a missing tool:
+
+- **The emergency card** — contents, grants, and even whether someone is named on it. No tool reads or writes it, for any caller, the owner included. It lives in the web app only.
+- **Bop City** — the town's answering machine and its weekly question. Answers are left and heard in the app, under the scope printed there; no MCP tool reads or leaves one.
+- **The in-world chat rooms** (Catnap, on Lemonwire) — session-only rooms with rule-based bots. Nothing said there is stored as profile data, and no agent can enter, read, or speak in them.
+- **Circle management** — creating, renaming, and staffing circles stays in the web app. `my_circles` only reads.
+- **Membership itself** — TasteBuds is invite-only; members may invite, and Sam approves. An invitation is an introduction: it creates no sharing, and no tool can invite, approve, or admit anyone.
+
+One state worth knowing about: in the app, a member can say they have **no opinion yet** about a taste or wish question, and that settles quietly. MCP carries no field or tool for it, so an agent cannot read or set it. If your person tells you they don't have an opinion about something yet, that is a complete answer: don't save a rating, don't infer one, and don't keep asking.

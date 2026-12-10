@@ -19,7 +19,7 @@ description: Connect a harness to the TasteBuds MCP server, verify the connectio
 
 ## Verify the connection
 
-1. **Count the tools.** Call `tools/list`. It returns only the tools in this agent's grant. The full current set is 33 tools; fewer means a narrower grant (fine, if deliberate) or an older connection (17, 19, 21, 25, or 27 tools means the grant predates the current set — see Troubleshooting below).
+1. **Count the tools.** Call `tools/list`. It returns only the tools in this agent's grant. The full current set is 35 tools; fewer means a narrower grant (fine, if deliberate) or an older connection (17, 19, 21, 25, 27, or 33 tools means the grant predates the current set — 33, for example, is missing the two house-design tools; see Troubleshooting below).
 2. **Smoke test.** Call `my_profile`. A healthy connection returns the member's own answers. Quote one answer back **in the member's exact words, with its condition attached** — that is what success looks like.
 3. If `my_profile` returns nothing: either the member hasn't answered anything yet, or their membership isn't approved yet. Identity is not membership — a signed-up-but-not-approved account reads nothing, by design.
 

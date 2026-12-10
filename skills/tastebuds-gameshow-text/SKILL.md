@@ -42,7 +42,12 @@ profile and **there is no undo** — the readback is the safety net.
    stop. Never batch questions, never answer ahead.
 2. **The member's words are the answer.** Whatever they reply is the
    raw material — parse it into items (text, stance, valence,
-   conditions), keeping their exact words as the item text. Never
+   conditions, and structured `mods` where they state only/except
+   terms — "steak, only ribeye or strip, not choice" keeps both
+   modifiers), keeping their exact words as the item text. Never
+   drop or flatten a modifier in the parse or the readback, and never
+   attach one to a care answer (the server refuses it; care is their
+   own words only). Never
    paraphrase their answer into your words and save yours.
 3. **Read back before you save — every time.** Send the parsed items
    as a short list, e.g.:
