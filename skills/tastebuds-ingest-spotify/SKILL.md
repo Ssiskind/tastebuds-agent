@@ -1,6 +1,6 @@
 ---
 name: tastebuds-ingest-spotify
-description: Propose TasteBuds drafts from the member's Spotify liked tracks and followed artists (and, only if the member enables it, their Spotify top items, labeled observed). Use when setting up or running Spotify taste ingestion, manually or as a scheduled job.
+description: Propose TasteBuds drafts from the member's Spotify liked tracks and followed artists (their Spotify top-items observed mode is designed but not yet accepted by the server — see the skill). Use when setting up or running Spotify taste ingestion, manually or as a scheduled job.
 ---
 
 # TasteBuds ingestion: Spotify
@@ -17,18 +17,28 @@ The shared contract and mapping tables live in
 `docs/ingest-mapping.md` (machine-readable: `docs/ingest-mapping.json`).
 They win over anything summarized here.
 
+Wire format: `ingest_propose` takes `{ "proposals": [ ... ] }` — up to
+50 payloads per call; each payload below is one element of that array.
+`source`, `action`, and `subject_text` are required on every payload,
+and the `action` strings below are exact — the server rejects any
+other verb for that source, per item.
+
 ## What counts
 
 | Spotify action | Counts? | Proposes |
 |---|---|---|
-| Liked / saved track | yes | `like_track` → a **song instance** (`instance: {kind: "song", parent_text: <album>}`), valence `like` |
-| Followed artist | yes | `follow_artist` → `musicians`, valence `like` |
-| Top tracks / top artists | optional mode only | `top_track_observed` → a song instance, observed; `top_artist_observed` → `musicians`; no valence, drafts labeled **observed, not stated** |
+| Liked / saved track | yes | `liked` → a **song instance** (`instance: {kind: "song", parent_text: <album>}`), valence `like` |
+| Followed artist | yes | `followed` → `musicians`, valence `like` |
+| Top tracks / top artists | **not yet — do not submit** | `top_track_observed` → a song instance, observed; `top_artist_observed` → `musicians`; no valence, drafts labeled **observed, not stated** — designed, but the live server does not accept these actions yet and will reject them |
 | Recently played / play history | **never** | — |
 
 A play is not a judgment — Spotify's own top-items lists are
 *computed* from behavior, which is exactly why they are quarantined
-behind the observed mode, off by default.
+behind the observed mode, off by default — and not submittable yet
+at all: the live `ingest_propose` accepts only `liked`, `saved_album`,
+and `followed` for Spotify (this skill collects liked tracks and
+followed artists; saved albums are not collected yet — do not
+improvise a `saved_album` payload shape).
 
 A liked track is a judgment about *that song*, so it proposes as a
 media instance, not a category answer. A followed artist is a
@@ -49,8 +59,10 @@ Setup (once, by the member):
    file that ships anywhere:
    - `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`
 3. Run the OAuth authorization-code flow once, in the harness, with
-   scopes `user-library-read user-follow-read` (add `user-top-read`
-   only if the member enables the observed mode). The member signs in
+   scopes `user-library-read user-follow-read` (do not request
+   `user-top-read` yet — the observed mode it would feed is not
+   accepted by the server; add it only when that changes and the
+   member enables the mode). The member signs in
    on Spotify's own page; the harness keeps the **refresh token** in
    its secret store (`SPOTIFY_REFRESH_TOKEN`). Access tokens are
    minted from it per run and never stored.
@@ -70,7 +82,7 @@ A run:
    `seen_ids`, submit:
 
    ```json
-   { "source": "spotify", "action": "like_track",
+   { "source": "spotify", "action": "liked",
      "subject_text": "<track name> — <first artist name>",
      "source_url": "<track external_urls.spotify>",
      "acted_at": "<added_at>",
@@ -82,12 +94,19 @@ A run:
    does not provide one — never fabricate a key from the ISRC.
 4. Followed artists — page
    `GET https://api.spotify.com/v1/me/following?type=artist&limit=50`
-   and propose each new artist id as `follow_artist` with
+   and propose each new artist id as `followed` with
    `subject_text` = the artist name. (This endpoint gives no follow
    date; `acted_at` is omitted, and the draft's date is the run date.)
-5. Observed mode (only if enabled): `GET /v1/me/top/artists?time_range=long_term&limit=25`
-   and `/v1/me/top/tracks?time_range=long_term&limit=25`; propose
-   unseen ids with the `_observed` actions and no `rating`.
+5. Observed mode — **not yet submittable; do not send it.** The
+   design (only if the member enabled it):
+   `GET /v1/me/top/artists?time_range=long_term&limit=25` and
+   `/v1/me/top/tracks?time_range=long_term&limit=25`, unseen ids
+   proposed with the `_observed` actions and no `rating`/`scale_max`.
+   The live server does not accept `top_track_observed` or
+   `top_artist_observed` yet and rejects them per item, so skip this
+   step entirely — don't fetch, don't submit, and never relabel a top
+   item as `liked` or `followed` to get it in. If the member enabled
+   the mode, tell them it is waiting on the server.
 6. Record accepted ids in `seen_ids`, save state, and report any
    refusal to the member at the end of the run.
 
@@ -102,7 +121,8 @@ or weekly, their pick:
 > in ~/.tastebuds/ingest/spotify.json), dedupe against seen_ids, and
 > submit each new item via ingest_propose. Never adopt a draft. If
 > the refresh token has been revoked, stop and tell me to re-consent.
-> Observed mode: [on/off, as the member set it].
+> Observed mode is not submittable yet (the server accepts only
+> `liked`, `saved_album`, and `followed` for Spotify) — skip it.
 
 ## Guardrails
 

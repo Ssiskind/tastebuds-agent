@@ -30,6 +30,10 @@ The pattern behind the table: each kind of answer has one decided home — which
 
 **Places, not section rooms.** A home is a *place* — kitchen, basement, attic, bathroom vanity — never a "section room." Sections (Enjoy, Eat & Drink, Do Together, Wish For, Show Up For Me, Know Before) are the consent unit and the questionnaire's grouping, nothing more: an answer's section says who may see it, not where it lives. Games are Enjoy and Do Together answers that live in the basement; scents are Enjoy answers on the bathroom vanity; wine is an Eat & Drink answer in the cellar. A renderer that groups answers by section and labels the groups as rooms will misplace all of them — group by the placement, and use sections only for consent.
 
+<img src="../assets/house-placement-cross-section.svg" alt="A schematic house cross-section showing where answers live: ice cream in the freezer, emoji as fridge magnets, restaurants and bars as takeout menus and matchbooks, shows and movies at the TV, musicians on the record console, colors by the easel, scents on the bathroom vanity, games on the basement shelf, wine in the cellar, plants in garden beds, and boundaries as lawn signs only for viewers who may see that section. Sample diagram.">
+
+*Places, not section rooms (sample diagram — schematic, not app art). The map is guidance a renderer may rearrange; exact words and consent by existence are not.*
+
 ## What a renderer may and may not do
 
 - **May:** rearrange the house, choose a different visual language, build a surface that isn't a house at all (a card, a voice readout, an ambient display) — using the map as defaults where it fits.

@@ -14,35 +14,76 @@ into a **proposal payload** and submits it with the MCP tool
 
 ```json
 {
-  "source": "spotify",
-  "action": "like_track",
-  "subject_text": "Hyperballad — Björk",
-  "source_url": "https://open.spotify.com/track/example",
-  "acted_at": "2026-11-02T14:03:00Z",
-  "instance": { "kind": "song", "parent_text": "Post" }
+  "proposals": [
+    {
+      "source": "spotify",
+      "action": "liked",
+      "subject_text": "Hyperballad — Björk",
+      "source_url": "https://open.spotify.com/track/example",
+      "acted_at": "2026-11-02T14:03:00Z",
+      "instance": { "kind": "song", "parent_text": "Post" }
+    }
+  ]
 }
 ```
 
+`ingest_propose` takes `{ "proposals": [ ... ] }` — **up to 50
+payloads per call**, each payload one element of the array (split
+larger batches and call again). Validation is per item: the return
+says, per proposal, accepted, duplicate, or rejected with the reason,
+so one bad payload never sinks a batch. On every payload, `source`,
+`action`, and `subject_text` are **required**; everything else is
+optional, with one coupling — `rating` and `scale_max` travel
+together or not at all (below).
+
 - `source` — one of `youtube`, `letterboxd`, `lastfm`, `spotify`, `yelp`.
 - `action` — the verb from the tables below, in the member's own
-  service. Actions ending in `_observed` are computed behavior, never a
-  stated judgment (see "Stated vs observed").
+  service. These strings are **exact, past-tense, and closed**: the
+  server accepts only `loved` (lastfm); `liked`, `saved_album`,
+  `followed` (spotify); `rated`, `liked`, `watchlisted` (letterboxd);
+  `liked`, `subscribed` (youtube); `reviewed`, `bookmarked` (yelp) —
+  and rejects any other verb for that source, per item. (`rate`,
+  `like_track`, `subscribe` and friends are stale names from an
+  earlier draft of this contract; a payload using one is rejected.)
+  Actions ending in `_observed` are computed behavior, never a stated
+  judgment (see "Stated vs observed") — and they are **designed, not
+  yet accepted**: the live server does not take them, so no skill
+  submits one today. `saved_album` is the mirror case: the server
+  accepts it, but no skill collects saved albums yet — do not
+  improvise its payload shape.
 - `subject_text` — the title / name as the source shows it. This is
   what the member sees in their draft; it becomes their exact words
   only if they adopt the draft.
 - `subject_key` — a canonical key from a public catalog
   (`tmdb:…`, `musicbrainz:…`, `places:…`), when the source provides
   one. Omit it when there isn't one; never invent one.
-- `rating` — the member's rating **in the source's own scale**, when
-  the action carries one. Normalization happens by the table below,
-  server-side, so the raw value is what travels.
+- `rating` + `scale_max` — the member's rating **in the source's own
+  scale**, and that scale's maximum, when the action carries one
+  (Letterboxd: `"rating": 4.5, "scale_max": 5`; Yelp: `"rating": 4,
+  "scale_max": 5`). The two travel **together or not at all** — the
+  server rejects a rating without its scale's maximum, and a
+  `scale_max` without a rating. Unrated actions (a heart, a
+  watchlist add, a follow) send neither. Normalization happens by
+  the band table below, server-side, so the raw value is what travels.
 - `source_url` — a link back to the thing on the source, when there is
   one. It lives on the draft so the member can check the source; it is
   not part of the answer if they adopt.
 - `acted_at` — when the member took the action (rated, loved, saved),
   ISO 8601. Drafts carry it as the item's `at`.
+- `subject_kind` — an optional placement hint from the source's own
+  categories (YouTube: `music` | `podcast`; Yelp: `restaurant` |
+  `bar`). Never required, and no skill below sends one today — omit
+  it rather than guess a category.
 - `instance` — present when the action is **per-work** (one specific
-  song, film, video). See "Media instances".
+  song, film, video): `{ "kind": ..., "parent_text": ... }`, with
+  `kind` required whenever `instance` is present. See "Media
+  instances".
+
+There is **no question, stance, or valence field** in a payload:
+the skill reports the source action faithfully, and the mapping
+tables below (server-side) decide where the draft proposes to land
+and with what strength. Do not add `question_key`, `valence`, or
+similar fields hoping to steer placement.
 
 **A payload is a draft, never an answer.** It lands in the member's
 ingestion inbox. Nothing enters a profile until the member reviews
@@ -91,12 +132,21 @@ Two kinds of actions exist, and they are never mixed:
   the difference before adopting. Scrobbles and watch history are
   behavior, not taste: they are never proposed directly — the only
   behavior-derived proposals are these clearly-labeled long-run
-  aggregates, and only when the member turns that mode on.
+  aggregates, and only when the member turns that mode on. **Status:
+  designed, not yet accepted.** The live `ingest_propose` takes only
+  the stated verbs listed in the contract above and rejects every
+  `_observed` action per item, so the Last.fm and Spotify skills skip
+  their observed steps entirely today — no fetching top items, no
+  submitting them, and never relabeling a top item with a stated verb
+  (`loved`, `liked`, `followed`) to get it in. The tables below keep
+  the observed rows as the design of record for when the server adds
+  them.
 
 ## Rating normalization (starred sources)
 
 Letterboxd and Yelp both rate on a 5-star scale (Letterboxd in
-half-star steps). One band table covers both:
+half-star steps), so both send `"scale_max": 5` alongside the rating.
+One band table covers both — this is the mapping of record:
 
 | Source rating | Valence | Reading |
 |---|---|---|
@@ -116,8 +166,8 @@ subject: if a film is both rated and liked, only the rating proposes.
 
 | Action | Counts? | Target | Stance | Valence |
 |---|---|---|---|---|
-| `like` (a video) | yes | **video instance** (`kind: video`, parent = the channel) | judged | like |
-| `subscribe` (a channel) | yes | `creators` †PROPOSED | judged | like |
+| `liked` (a video) | yes | **video instance** (`kind: video`, parent = the channel) | judged | like |
+| `subscribed` (a channel) | yes | `creators` †PROPOSED | judged | like |
 | watch history / views | **no** | — | — | — |
 
 A view is not a judgment, so watch history is never read for taste.
@@ -126,35 +176,39 @@ A view is not a judgment, so watch history is never read for taste.
 
 | Action | Counts? | Target | Stance | Valence |
 |---|---|---|---|---|
-| `rate` (a film) | yes | **film instance** (`kind: film`) | judged | by the band table |
-| `like` (a film, unrated) | yes | **film instance** (`kind: film`) | judged | like |
-| `watchlist` (a film) | yes | `wishes_now` | anticipated | *(none — wanting to see it is the whole claim)* |
+| `rated` (a film) | yes | **film instance** (`kind: film`) | judged | by the band table |
+| `liked` (a film, unrated) | yes | **film instance** (`kind: film`) | judged | like |
+| `watchlisted` (a film) | yes | `wishes_now` | anticipated | *(none — wanting to see it is the whole claim)* |
 | watched / diary (no rating, no like) | **no** | — | — | — |
 
 ### Last.fm — `tastebuds-ingest-lastfm`
 
 | Action | Counts? | Target | Stance | Valence |
 |---|---|---|---|---|
-| `love` (a track) | yes | **song instance** (`kind: song`, parent = the artist, which is what Last.fm carries) | judged | love |
-| `top_artist_observed` (long-run top artists) | optional mode | `musicians` | observed | *(none)* |
+| `loved` (a track) | yes | **song instance** (`kind: song`, parent = the artist, which is what Last.fm carries) | judged | love |
+| `top_artist_observed` (long-run top artists) | **not yet — do not submit** (designed; server does not accept it) | `musicians` | observed | *(none)* |
 | scrobbles | **no** (behavior) | — | — | — |
 
 ### Spotify — `tastebuds-ingest-spotify`
 
 | Action | Counts? | Target | Stance | Valence |
 |---|---|---|---|---|
-| `like_track` (saved/liked track) | yes | **song instance** (`kind: song`, parent = the album) | judged | like |
-| `follow_artist` | yes | `musicians` | judged | like |
-| `top_track_observed` | optional mode | **song instance** (`kind: song`, parent = the album) | observed | *(none)* |
-| `top_artist_observed` | optional mode | `musicians` | observed | *(none)* |
+| `liked` (saved/liked track) | yes | **song instance** (`kind: song`, parent = the album) | judged | like |
+| `followed` (an artist) | yes | `musicians` | judged | like |
+| `top_track_observed` | **not yet — do not submit** (designed; server does not accept it) | **song instance** (`kind: song`, parent = the album) | observed | *(none)* |
+| `top_artist_observed` | **not yet — do not submit** (designed; server does not accept it) | `musicians` | observed | *(none)* |
 | play history / recently played | **no** (behavior) | — | — | — |
+
+The server also accepts a Spotify `saved_album` action; no skill
+collects saved albums yet, so it has no row above and no payload
+shape of record — do not improvise one.
 
 ### Yelp — `tastebuds-ingest-yelp`
 
 | Action | Counts? | Target | Stance | Valence |
 |---|---|---|---|---|
-| `review` (a business) | yes | `restaurants` | judged | by the band table |
-| `bookmark` (a business) | yes | `wishes_now` | anticipated | *(none — a want-to-try)* |
+| `reviewed` (a business) | yes | `restaurants` | judged | by the band table |
+| `bookmarked` (a business) | yes | `wishes_now` | anticipated | *(none — a want-to-try)* |
 
 A restaurant is a place, not a media instance — reviews stay
 category-question items. Yelp reviews of non-restaurant businesses (a
@@ -165,12 +219,16 @@ forcing them into a food question.
 ## † PROPOSED mapping — waiting on a ruling
 
 One mapping points at a question the bank does not have yet. It is
-marked PROPOSED everywhere it appears, and the skill proposes against
-the proposed key so the drafts wait, correctly labeled, instead of
-being forced into a wrong question:
+marked PROPOSED everywhere it appears. The skill still submits the
+plain `subscribed` payload (payloads carry no question key), so the
+drafts wait, unplaced, instead of being forced into a wrong
+question:
 
-- **`creators`** (PROPOSED; section `enjoy`, pills, stance `judged`)
-  — "Favorite channels & creators". A YouTube **subscription** is a
+- **`creators`** (PROPOSED; section `enjoy`, pills, stance `judged`).
+  The `subscribed` draft itself is accepted by the server today; it
+  is the placement that waits, unplaced, until the question exists
+  or the member places the draft. "Favorite channels & creators".
+  A YouTube **subscription** is a
   judgment about a continuing creator, not an instance, and it has no
   honest home in the current bank; `phone_apps` and `podcasts` are
   both wrong-shaped for a video channel.

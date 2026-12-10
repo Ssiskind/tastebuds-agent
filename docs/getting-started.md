@@ -56,6 +56,14 @@ Your browser opens. Sign in to TasteBuds, and you land on the **consent page**. 
 
 Then approve. Denying saves nothing and connects nothing.
 
+<img src="../assets/oauth-consent-reading.png" alt="The TasteBuds consent page for a connection request from Example Assistant, connecting as priya@example.com. Section 1 lists what signing in alone allows — sign in as you, see your name, see your email address, stay signed in between visits. Section 2, Reading, has an Allow all reading switch on and ticked tools under See your profile. Sample data." width="640">
+
+*The consent page, top half (sample data; priya@example.com is fictional). Signing in only proves who you are; the ticked reading tools below it are the actual data decision, tool by tool.*
+
+<img src="../assets/oauth-consent-writes-gate.png" alt="Section 3 of the consent page, Changing things, with the Let this agent change things switch off: this section is closed and the agent will not be able to change anything. Below, a decision bar summarizes the decision in plain words, with Approve — reading only and Deny buttons. Sample data." width="640">
+
+*The writes gate, shut (sample data). Changing things starts off, and while the gate is shut nothing in that section is allowed, whatever was ticked before. The bar at the bottom summarizes the decision in plain words before you approve or deny.*
+
 ### (d) What success looks like
 
 Ask your agent to call `my_profile`. If it can answer questions about your taste **in your own words** — quoting the answers on your profile, with their conditions attached — you are connected. Try the first prompts in [../examples/example-prompts.md](../examples/example-prompts.md).
@@ -78,3 +86,7 @@ From [../examples/example-prompts.md](../examples/example-prompts.md):
 ## The in-world version: the MCP utility room
 
 Inside the TasteBuds web app, the same surface lives in-world: your house has an MCP utility room where you can connect an agent, check a connection's status, see which tools each connected agent holds in plain words, and revoke one. It is the same connect / status / revoke machinery as the Connected agents list — just reached by walking there (or teleporting straight to it) instead of opening a settings menu.
+
+<img src="../assets/mcp-connected-agents-panel.png" alt="The Your connected agents panel listing Example Assistant, connected 12/1/2026, with the tools it may use grouped as See your profile and See your people and circles, a Revoke button, and an Is it working section with safe read-only first questions. Sample data." width="560">
+
+*Connected agents, with each agent's tools grouped the same way the consent page grouped them (sample data). Revoking takes effect immediately — the agent is refused from that moment; changing an agent's tools means revoking it and connecting again.*

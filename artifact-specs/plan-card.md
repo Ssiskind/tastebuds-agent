@@ -95,3 +95,11 @@ Your RSVP: in  [reply: in / maybe / out]
 ```
 
 Any harness that cannot render the card renders these five lines instead.
+
+## The same plan, rendered
+
+<img src="../assets/plan-card-named.svg" alt="A plan card for Movie night, Friday 9:40pm, marked Upcoming. In: June Park and Marcus Bell. Maybe: Priya Raman. Notes: dinner for June Park and Marcus Bell at 7; everyone at the movie. The viewer's RSVP is set to In, with Maybe and Out beside it. Sample data." width="440">
+
+<img src="../assets/plan-card-aggregate.svg" alt="The same Movie night plan card in its shared-screen form: Friday 9:40pm, Upcoming, 2 in and 1 maybe — counts only, no names and no notes. Sample data." width="440">
+
+*One plan, two forms (sample data, from this spec's own text fallback). Alone with your own device, the card leads with who's in and what's settled; on a shared or ambient screen it drops to counts. The notes go too — they name people. Rendered in the viewer's theme, here the spec's example tokens; 'Upcoming' is a display label for the wire state `future`, never a value to store.*

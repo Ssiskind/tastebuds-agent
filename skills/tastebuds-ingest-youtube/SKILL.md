@@ -17,12 +17,18 @@ The shared contract and mapping tables live in
 `docs/ingest-mapping.md` (machine-readable: `docs/ingest-mapping.json`).
 They win over anything summarized here.
 
+Wire format: `ingest_propose` takes `{ "proposals": [ ... ] }` — up to
+50 payloads per call; each payload below is one element of that array.
+`source`, `action`, and `subject_text` are required on every payload,
+and the `action` strings below are exact — the server rejects any
+other verb for that source, per item.
+
 ## What counts
 
 | YouTube action | Counts? | Proposes |
 |---|---|---|
-| Liked video | yes | `like` → a **video instance** (`instance: {kind: "video", parent_text: <channel name>}`), valence `like` |
-| Channel subscription | yes | `subscribe` → question `creators` †PROPOSED, valence `like` |
+| Liked video | yes | `liked` → a **video instance** (`instance: {kind: "video", parent_text: <channel name>}`), valence `like` |
+| Channel subscription | yes | `subscribed` → question `creators` †PROPOSED, valence `like` |
 | Watch history / views / search history | **never** | — |
 
 A liked video is a judgment about *that video*, so it proposes as a
@@ -31,9 +37,12 @@ judgment about a continuing creator, so it stays a category item.
 
 † `creators` is a PROPOSED bank question ("Favorite channels &
 creators"). Subscriptions have no honest home in the current bank —
-`phone_apps` and `podcasts` are both wrong-shaped — so drafts propose
-against `creators` and wait, correctly labeled, rather than being
-forced into a wrong question.
+`phone_apps` and `podcasts` are both wrong-shaped — so the mapping
+aims subscriptions at `creators` and the drafts wait rather than
+being forced into a wrong question. (The payload itself carries no
+question key; placement is the mapping's job, server-side.) The server accepts the `subscribed`
+draft itself today; it is the placement that waits — the draft
+arrives unplaced until the question exists or the member places it.
 
 ## The route (official Data API, member's own OAuth)
 
@@ -72,7 +81,7 @@ A run:
    submit:
 
    ```json
-   { "source": "youtube", "action": "like",
+   { "source": "youtube", "action": "liked",
      "subject_text": "<video title>",
      "source_url": "https://www.youtube.com/watch?v=<video id>",
      "acted_at": "<the like's publishedAt from the playlist item>",
@@ -83,7 +92,7 @@ A run:
    them and say so in the run report; never guess what they were.
 4. Subscriptions: page
    `GET /youtube/v3/subscriptions?part=snippet&mine=true&maxResults=50`.
-   For each channel id not in `seen_ids`, submit action `subscribe`
+   For each channel id not in `seen_ids`, submit action `subscribed`
    with `subject_text` = the channel title and `source_url` = the
    channel URL. (The API gives no subscription date for old subs;
    `acted_at` rides along when present, and is omitted otherwise.)

@@ -39,11 +39,14 @@ picky on purpose:
 - **Behavior does not.** Watch history, play counts, scrobbles: a
   view is not a judgment, and a play might be a song you skipped.
   These are never proposed.
-- **Computed aggregates are quarantined.** Some services compute "top
-  artists" from your behavior. Two skills (Spotify, Last.fm) can
-  propose those, only if you turn that mode on, and their drafts are
-  labeled **"observed, not stated"** so you always know which kind of
-  claim you are looking at.
+- **Computed aggregates are quarantined — and not live yet.** Some
+  services compute "top artists" from your behavior. The design lets
+  two skills (Spotify, Last.fm) propose those, only if you turn that
+  mode on, with drafts labeled **"observed, not stated"** so you
+  always know which kind of claim you are looking at. The server does
+  not accept the observed actions yet, so today those skills propose
+  only what you deliberately judged, and say so if you ask for top
+  items.
 
 Per-work judgments become **media instances** — that specific song,
 film, or video, with its parent work (the album, the channel) attached
@@ -62,7 +65,7 @@ skills and the server both follow.
 | Source | Skill | Route | Honesty note |
 |---|---|---|---|
 | Last.fm | `tastebuds-ingest-lastfm` | Official API, your own key | The easy one. Loved tracks; scrobbles never. |
-| Spotify | `tastebuds-ingest-spotify` | Official Web API, your own app + OAuth | Liked tracks, followed artists; top items only as observed. |
+| Spotify | `tastebuds-ingest-spotify` | Official Web API, your own app + OAuth | Liked tracks, followed artists; top items designed as observed, not yet accepted. |
 | Letterboxd | `tastebuds-ingest-letterboxd` | Your official data export (CSV) | No member API exists; the export is complete and yours. |
 | YouTube | `tastebuds-ingest-youtube` | Official Data API, your own OAuth | Likes and subscriptions; watch history never. |
 | Yelp | `tastebuds-ingest-yelp` | **No official route** | Session-based collection in your own browser, explicitly fragile and ToS-gray, at reading pace, with a manual fallback. The skill says all of this up front and asks your explicit go-ahead. |
@@ -79,8 +82,8 @@ Every credential in this system — an API key, an OAuth refresh token,
 a logged-in session — lives in your harness's secret store and is
 used only against the service it belongs to. No skill file contains
 a credential. Nothing is sent to TasteBuds except the draft payloads
-themselves: a source, an action, a title, maybe a rating, a link back,
-a date. If you revoke a source's credential, ingestion from it simply
+themselves: a source, an action, a title, maybe a rating with its
+scale's maximum, a link back, a date. If you revoke a source's credential, ingestion from it simply
 stops; drafts already in your inbox are yours to keep or dismiss.
 
 ## Where drafts fit the rest of TasteBuds

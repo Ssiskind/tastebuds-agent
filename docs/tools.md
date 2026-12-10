@@ -128,6 +128,7 @@ The four game-show tools run a conversational profile session: **Game Show Sam h
 **Label:** Record a game-show answer on your profile — both sides for taste questions, your own words only for care questions, plain statements for boundaries
 **Consequence:** It could record an answer in your words that you didn't quite say. The shape rules are enforced: care answers can't carry ratings, and boundaries can't be softened or given invented ratings.
 **Cannot:** Attach a rating, a condition, or a modifier (`mods`) to a care answer — a modifier is a condition, and care answers are your own words only, so the server refuses one with the reason — invent a rating for a boundary, change who sees your answers, or touch anyone else's profile. Taste and boundary answers may carry `mods`; see `answer_question` above.
+**Replaces, never appends:** `gameshow_answer` writes through the same path as `answer_question` and replaces the whole answer for that question. On a revisit, resubmit the items to keep alongside the new ones, or the kept items are gone. Over MCP there are no curated chips either — chips are the web stage's input method; `gameshow_next` returns the prompt and capture spec (`options` only for either/or questions), and the member answers in their own words.
 
 ### `gameshow_recap` — Read
 **Label:** Close a game-show session: what you answered since it started, and what is still to go
@@ -232,5 +233,9 @@ Some of TasteBuds deliberately has no agent door. Absence here is the design, no
 - **The in-world chat rooms** (Catnap, on Lemonwire) — session-only rooms with rule-based bots. Nothing said there is stored as profile data, and no agent can enter, read, or speak in them.
 - **Circle management** — creating, renaming, and staffing circles stays in the web app. `my_circles` only reads.
 - **Membership itself** — TasteBuds is invite-only; members may invite, and Sam approves. An invitation is an introduction: it creates no sharing, and no tool can invite, approve, or admit anyone.
+
+<img src="../assets/pim-buddies-bots.png" alt="The fake phone's PIM buddy list, headed PIM buddies — machines only: DumberChild, xXModMargeXx, and DJ_TapeDeck, each labelled BOT. Sample data; no people are on this list." width="390">
+
+*PIM buddies are machines only, and they say so (sample data). The in-world chat rooms have no agent door — your agent can't read them, post in them, or pretend to be a buddy.*
 
 One state worth knowing about: in the app, a member can say they have **no opinion yet** about a taste or wish question, and that settles quietly. MCP carries no field or tool for it, so an agent cannot read or set it. If your person tells you they don't have an opinion about something yet, that is a complete answer: don't save a rating, don't infer one, and don't keep asking.

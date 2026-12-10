@@ -23,12 +23,18 @@ The shared contract and mapping tables live in
 `docs/ingest-mapping.md` (machine-readable: `docs/ingest-mapping.json`).
 They win over anything summarized here.
 
+Wire format: `ingest_propose` takes `{ "proposals": [ ... ] }` — up to
+50 payloads per call; each payload below is one element of that array.
+`source`, `action`, and `subject_text` are required on every payload,
+and the `action` strings below are exact — the server rejects any
+other verb for that source, per item.
+
 ## What counts
 
 | Yelp action | Counts? | Proposes |
 |---|---|---|
-| Review (1–5★) of a food/drink business | yes | `review` → `restaurants`, valence by the band table: 5★ love · 4★ like · 3★ neutral (no valence) · ≤2★ dislike |
-| Bookmark | yes | `bookmark` → `wishes_now`, stance anticipated, no valence |
+| Review (1–5★) of a food/drink business | yes | `reviewed` → `restaurants`, valence by the band table: 5★ love · 4★ like · 3★ neutral (no valence) · ≤2★ dislike |
+| Bookmark | yes | `bookmarked` → `wishes_now`, stance anticipated, no valence |
 | Review of a non-food business | **no** | — skipped, never forced into a food question |
 
 A restaurant is a place, not a media instance, so reviews stay
@@ -72,18 +78,21 @@ category-question items on `restaurants`.
 3. For each new review of a food/drink business, submit:
 
    ```json
-   { "source": "yelp", "action": "review",
+   { "source": "yelp", "action": "reviewed",
      "subject_text": "<business name>",
      "subject_key": "places:<business alias, if the catalog resolves it — otherwise omit>",
-     "rating": <stars as a number>,
+     "rating": <stars as a number>, "scale_max": 5,
      "source_url": "<business URL>",
      "acted_at": "<review date>" }
    ```
 
+   `rating` and `scale_max` travel together or not at all — the
+   server rejects a rating without its scale's maximum (Yelp's is 5).
    The review's *text* is never copied into the payload — the stars
    and the place are the taste signal; the member's words stay on
    Yelp unless the member adds them to a draft themselves.
-4. Repeat on the bookmarks page with action `bookmark`, no `rating`.
+4. Repeat on the bookmarks page with action `bookmarked`, no
+   `rating`/`scale_max`.
 5. Record accepted aliases in `seen_ids`, save state, report counts,
    skips (non-food businesses), and any stop condition.
 
