@@ -71,31 +71,36 @@ Setup (once, by the member):
 A run:
 
 1. Read state: `~/.tastebuds/ingest/spotify.json`
-   (`{ last_run_at, seen_ids }`; create empty on first run).
+   (`{ last_run_at, items }` — id + action + fingerprint, see Identity
+   below; create empty on first run, migrate `seen_ids` by
+   resubmitting once).
 2. Mint an access token from the refresh token
    (`POST https://accounts.spotify.com/api/token`,
    `grant_type=refresh_token`).
 3. Liked tracks — page `GET https://api.spotify.com/v1/me/tracks?limit=50`
    following `next` until a page's oldest `added_at` predates the
    last run (first run: the member chooses a depth — suggest the most
-   recent 200, or all). For each track whose Spotify id is not in
-   `seen_ids`, submit:
+   recent 200, or all). For each track that is new or whose
+   fingerprint changed, submit:
 
    ```json
    { "source": "spotify", "action": "liked",
      "subject_text": "<track name> — <first artist name>",
+     "source_item_id": "spotify:track:<track id>",
      "source_url": "<track external_urls.spotify>",
      "acted_at": "<added_at>",
      "instance": { "kind": "song", "parent_text": "<album name>" } }
    ```
 
-   Spotify ids are the dedupe ids. Omit `subject_key`: the catalog
+   Spotify ids are the identity ids (`spotify:track:` / `album:` /
+   `artist:`). Omit `subject_key`: the catalog
    key for a song instance is a MusicBrainz recording id, and Spotify
    does not provide one — never fabricate a key from the ISRC.
 4. Followed artists — page
    `GET https://api.spotify.com/v1/me/following?type=artist&limit=50`
-   and propose each new artist id as `followed` with
-   `subject_text` = the artist name. (This endpoint gives no follow
+   and propose each new or changed artist as `followed` with
+   `source_item_id: "spotify:artist:<id>"` and `subject_text` = the
+   artist name. (This endpoint gives no follow
    date; `acted_at` is omitted, and the draft's date is the run date.)
 5. Observed mode — **not yet submittable; do not send it.** The
    design (only if the member enabled it):
@@ -107,8 +112,61 @@ A run:
    step entirely — don't fetch, don't submit, and never relabel a top
    item as `liked` or `followed` to get it in. If the member enabled
    the mode, tell them it is waiting on the server.
-6. Record accepted ids in `seen_ids`, save state, and report any
-   refusal to the member at the end of the run.
+6. Record every submitted id's action + fingerprint, save state, and
+   report counts by kind and any refusal at the end of the run. A run
+   that paged a collection to its genuine end may carry the opt-in
+   `full_snapshot` (see Identity); a delta run never does.
+
+## Identity: ids, fingerprints, and who decides (phase 34)
+
+The server is the only authority on identity. This skill's local state
+is a cache that saves bandwidth — if it is lost, stale, or wrong, the
+worst outcome is resubmitting things the server quietly recognizes.
+Never treat local state as proof something was or was not proposed,
+and never suppress a changed item because its id looks familiar: that
+is exactly how changed taste used to vanish.
+
+- **Every payload carries `source_item_id`** — `spotify:track:<id>` / `album:` / `artist:` — plus
+  `source_item_aliases` when you hold another form of the same thing's
+  id. The server normalizes; send the form you actually have, never an
+  invented one.
+- **State is id + action + fingerprint**, not a bag of seen ids:
+  `{ last_run_at, items: { "<source_item_id>": { "action": "…",
+  "fingerprint": "v1|<action>|<rating>/<scale_max>" } } }` (rating
+  and scale empty when the action has none: `v1|liked|/`). Migrate an
+  old `seen_ids` file by treating every old id as fingerprint-unknown:
+  resubmit it once and record what the server says. Title and date are
+  not in the fingerprint — a corrected title is not news.
+- **Resubmit changed items.** New id, or same id with a different
+  fingerprint (a rating added, a 5 become a 3, a watchlisted thing
+  finally judged): submit it. The server turns it into exactly one
+  draft of the right kind (`new` / `changed` / `transition` /
+  `conflict`), or silence if nothing materially changed. Report the
+  kinds back to the member in plain words ("3 new, 1 rating changed,
+  1 moved off your watchlist") — the results carry them.
+- **Dismissals are the server's memory, not yours.** A dismissed thing
+  resubmitted unchanged is silent server-side; materially changed, it
+  asks the member once, labeled (the ruled default). Do not pre-filter
+  on their behalf and do not apologize for the server's one labeled
+  question.
+- **New things bundle; changes are cards.** In the member's Inbox,
+  new drafts arrive in *bundles* (one source, one action, one
+  destination — that is the member-facing word, use it), while
+  changed / transition / conflict / retracted drafts are one
+  decision each, never swept in bulk. Adopting a *transition*
+  takes the catalog/source title — title only: a wish the member
+  typed in their own words files under its real title, their why
+  and conditions follow the usual rules, and they can rename it
+  anytime. Every other resolution keeps the member's words.
+- **Full snapshot (opt-in, off by default).** Only when a run paged the
+  collection genuinely to its end *and* the member has opted in
+  (`full_snapshot_opt_in: true` in state, their explicit yes) may the
+  last `ingest_propose` call carry
+  `full_snapshot: { source, actions, present_source_item_ids }`.
+  Things live on the profile that the collection no longer lists become
+  `retracted` drafts for the member to decide — never auto-removed. A
+  delta run that stopped paging early is never a snapshot; when in
+  doubt, send none.
 
 ## Scheduling (optional, member's choice)
 
@@ -118,8 +176,9 @@ or weekly, their pick:
 > **TasteBuds Spotify ingestion.** Run the tastebuds-ingest-spotify
 > skill: refresh my Spotify token from the stored refresh token,
 > fetch liked tracks and followed artists since the last run (state
-> in ~/.tastebuds/ingest/spotify.json), dedupe against seen_ids, and
-> submit each new item via ingest_propose. Never adopt a draft. If
+> in ~/.tastebuds/ingest/spotify.json), compare fingerprints, and
+> submit each new or changed item via ingest_propose (source_item_id
+> on every payload; the server decides identity). Never adopt a draft. If
 > the refresh token has been revoked, stop and tell me to re-consent.
 > Observed mode is not submittable yet (the server accepts only
 > `liked`, `saved_album`, and `followed` for Spotify) — skip it.
@@ -135,5 +194,6 @@ or weekly, their pick:
 - Rate limits are real (429 + `Retry-After`): honor the header and
   end the run; the next scheduled run picks up where this one left
   off, because state is only saved for accepted proposals.
-- New actions only on scheduled runs; a full re-sync happens only
-  when the member asks.
+- New and changed actions on scheduled runs; unlikes surface only
+  through an opted-in full snapshot, as retraction drafts the member
+  decides — never as silent removals.

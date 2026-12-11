@@ -60,7 +60,8 @@ Setup (once, by the member):
 A run:
 
 1. Read state: `~/.tastebuds/ingest/lastfm.json` (`{ last_run_at,
-   seen_ids }`; create it empty on first run).
+   items }` — id + action + fingerprint, see Identity below; create it
+   empty on first run, migrate `seen_ids` by resubmitting once).
 2. Fetch loved tracks, newest first, paging until you reach a track
    whose date is older than the last run's newest seen date (fetch at
    least one full page regardless — dates can tie):
@@ -72,14 +73,16 @@ A run:
 
    Each track carries `name`, `artist.name`, `date.uts`, `url`, and
    usually an `mbid`.
-3. For each track whose dedupe id is **not** in `seen_ids` (dedupe id:
-   the track `mbid`; if empty, `artist name + " — " + track name`),
-   submit:
+3. For each track that is new or whose fingerprint changed (identity
+   id: the track `mbid` when present; if empty, the track URL — never
+   a name string dressed as an id), submit:
 
    ```json
    { "source": "lastfm", "action": "loved",
      "subject_text": "<track name> — <artist name>",
      "subject_key": "musicbrainz:<mbid, if present>",
+     "source_item_id": "<mbid if present, else the track url>",
+     "source_item_aliases": ["<the track url, when the mbid was primary>"],
      "source_url": "<track url>", "acted_at": "<date as ISO 8601>",
      "instance": { "kind": "song", "parent_text": "<artist name>" } }
    ```
@@ -87,9 +90,12 @@ A run:
    `rating` and `scale_max` are both omitted (they travel together
    or not at all) — a love is binary on Last.fm, and the mapping
    table supplies valence `love`.
-4. Add each accepted id to `seen_ids`, set `last_run_at`, save state.
-   If a submission is refused, do not record the id; report the refusal
-   to the member at the end of the run.
+4. Record every submitted id's action + fingerprint, set
+   `last_run_at`, save state, report counts by kind. The mbid is also
+   the cross-source join: a song Spotify already filed as a like and
+   Last.fm states as a love becomes one thing with one change card —
+   the stronger statement proposed, never an average. If a submission
+   is refused, do not record it; report the refusal at the end.
 5. Observed mode — **not yet submittable; do not send it.** The
    design: fetch `user.gettopartists&period=overall&limit=25` once
    per run (only if the member enabled the mode) and propose unseen
@@ -101,6 +107,57 @@ A run:
    a top artist as `loved` to get it in. If the member enabled the
    mode, tell them it is waiting on the server.
 
+## Identity: ids, fingerprints, and who decides (phase 34)
+
+The server is the only authority on identity. This skill's local state
+is a cache that saves bandwidth — if it is lost, stale, or wrong, the
+worst outcome is resubmitting things the server quietly recognizes.
+Never treat local state as proof something was or was not proposed,
+and never suppress a changed item because its id looks familiar: that
+is exactly how changed taste used to vanish.
+
+- **Every payload carries `source_item_id`** — the MusicBrainz mbid when present, else the track URL — plus
+  `source_item_aliases` when you hold another form of the same thing's
+  id. The server normalizes; send the form you actually have, never an
+  invented one.
+- **State is id + action + fingerprint**, not a bag of seen ids:
+  `{ last_run_at, items: { "<source_item_id>": { "action": "…",
+  "fingerprint": "v1|<action>|<rating>/<scale_max>" } } }` (rating
+  and scale empty when the action has none: `v1|liked|/`). Migrate an
+  old `seen_ids` file by treating every old id as fingerprint-unknown:
+  resubmit it once and record what the server says. Title and date are
+  not in the fingerprint — a corrected title is not news.
+- **Resubmit changed items.** New id, or same id with a different
+  fingerprint (a rating added, a 5 become a 3, a watchlisted thing
+  finally judged): submit it. The server turns it into exactly one
+  draft of the right kind (`new` / `changed` / `transition` /
+  `conflict`), or silence if nothing materially changed. Report the
+  kinds back to the member in plain words ("3 new, 1 rating changed,
+  1 moved off your watchlist") — the results carry them.
+- **Dismissals are the server's memory, not yours.** A dismissed thing
+  resubmitted unchanged is silent server-side; materially changed, it
+  asks the member once, labeled (the ruled default). Do not pre-filter
+  on their behalf and do not apologize for the server's one labeled
+  question.
+- **New things bundle; changes are cards.** In the member's Inbox,
+  new drafts arrive in *bundles* (one source, one action, one
+  destination — that is the member-facing word, use it), while
+  changed / transition / conflict / retracted drafts are one
+  decision each, never swept in bulk. Adopting a *transition*
+  takes the catalog/source title — title only: a wish the member
+  typed in their own words files under its real title, their why
+  and conditions follow the usual rules, and they can rename it
+  anytime. Every other resolution keeps the member's words.
+- **Full snapshot (opt-in, off by default).** Only when a run paged the
+  collection genuinely to its end *and* the member has opted in
+  (`full_snapshot_opt_in: true` in state, their explicit yes) may the
+  last `ingest_propose` call carry
+  `full_snapshot: { source, actions, present_source_item_ids }`.
+  Things live on the profile that the collection no longer lists become
+  `retracted` drafts for the member to decide — never auto-removed. A
+  delta run that stopped paging early is never a snapshot; when in
+  doubt, send none.
+
 ## Scheduling (optional, member's choice)
 
 Paste-ready cron brief for the member's own agent scheduler — daily
@@ -108,8 +165,9 @@ or weekly, their pick:
 
 > **TasteBuds Last.fm ingestion.** Run the tastebuds-ingest-lastfm
 > skill: fetch my loved tracks since the last run (state in
-> ~/.tastebuds/ingest/lastfm.json), dedupe against seen_ids, and
-> submit each new love via ingest_propose. Never adopt a draft. If
+> ~/.tastebuds/ingest/lastfm.json), compare fingerprints, and
+> submit each new or changed love via ingest_propose (source_item_id
+> on every payload; the server decides identity). Never adopt a draft. If
 > any submission is refused, tell me which and why. Observed mode is
 > not submittable yet (the server accepts only `loved` for Last.fm) —
 > skip it.
@@ -119,7 +177,8 @@ or weekly, their pick:
 - The API key is used only against Last.fm, from this harness. It is
   never sent to TasteBuds, never written into a proposal, never logged
   in plain text.
-- New actions only on scheduled runs. A full re-sync (re-proposing
-  changed or older items) happens only when the member asks.
+- New and changed actions on scheduled runs; unloves surface only
+  through an opted-in full snapshot on a run that paged to the genuine
+  end, as retraction drafts the member decides.
 - If Last.fm returns an error or the key is rejected, stop and tell
   the member; do not retry in a loop and do not fall back to scraping.

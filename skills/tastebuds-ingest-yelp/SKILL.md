@@ -64,24 +64,28 @@ category-question items on `restaurants`.
 ## How a run works (with the member's acknowledgment on file)
 
 1. Read state: `~/.tastebuds/ingest/yelp.json`
-   (`{ last_run_at, seen_ids, member_acknowledged }`; create empty on
-   first run). Dedupe id: the business alias (the slug in the
-   business URL).
+   (`{ last_run_at, items, member_acknowledged }` — id + action +
+   fingerprint, see Identity below; create empty on first run, migrate
+   `seen_ids` by resubmitting once). Identity id: the business alias
+   (the slug in the business URL), sent as `source_item_id`.
 2. Using the member's existing logged-in browser session — never a
    stored password, never a fresh scripted login — open the member's
    reviews page and read the reviews newest-first until reaching one
-   already in `seen_ids`. Pace: **at most one page request every 2
+   already recorded unchanged in state. (A review whose stars moved
+   since last run is changed taste — resubmit it; the server drafts
+   one change card.) Pace: **at most one page request every 2
    seconds**, no parallel fetching, own reviews and bookmarks pages
    only. The moment any page shows a captcha, a block, or a login
    wall, **stop the run immediately** and tell the member; do not
    solve, route around, or retry.
-3. For each new review of a food/drink business, submit:
+3. For each new or changed review of a food/drink business, submit:
 
    ```json
    { "source": "yelp", "action": "reviewed",
      "subject_text": "<business name>",
      "subject_key": "places:<business alias, if the catalog resolves it — otherwise omit>",
      "rating": <stars as a number>, "scale_max": 5,
+     "source_item_id": "<business alias>",
      "source_url": "<business URL>",
      "acted_at": "<review date>" }
    ```
@@ -93,8 +97,9 @@ category-question items on `restaurants`.
    Yelp unless the member adds them to a draft themselves.
 4. Repeat on the bookmarks page with action `bookmarked`, no
    `rating`/`scale_max`.
-5. Record accepted aliases in `seen_ids`, save state, report counts,
-   skips (non-food businesses), and any stop condition.
+5. Record every submitted alias's action + fingerprint, save state,
+   report counts by kind, skips (non-food businesses), and any stop
+   condition.
 
 ## The fallback (always available, zero gray)
 
@@ -111,6 +116,53 @@ the member:
 The skill's scheduled form (below) uses the manual pass by default
 unless the member has explicitly opted into session collection.
 
+## Identity: ids, fingerprints, and who decides (phase 34)
+
+The server is the only authority on identity. This skill's local state
+is a cache that saves bandwidth — if it is lost, stale, or wrong, the
+worst outcome is resubmitting things the server quietly recognizes.
+Never treat local state as proof something was or was not proposed,
+and never suppress a changed item because its id looks familiar: that
+is exactly how changed taste used to vanish.
+
+- **Every payload carries `source_item_id`** — the business alias — plus
+  `source_item_aliases` when you hold another form of the same thing's
+  id. The server normalizes; send the form you actually have, never an
+  invented one.
+- **State is id + action + fingerprint**, not a bag of seen ids:
+  `{ last_run_at, items: { "<source_item_id>": { "action": "…",
+  "fingerprint": "v1|<action>|<rating>/<scale_max>" } } }` (rating
+  and scale empty when the action has none: `v1|liked|/`). Migrate an
+  old `seen_ids` file by treating every old id as fingerprint-unknown:
+  resubmit it once and record what the server says. Title and date are
+  not in the fingerprint — a corrected title is not news.
+- **Resubmit changed items.** New id, or same id with a different
+  fingerprint (a rating added, a 5 become a 3, a watchlisted thing
+  finally judged): submit it. The server turns it into exactly one
+  draft of the right kind (`new` / `changed` / `transition` /
+  `conflict`), or silence if nothing materially changed. Report the
+  kinds back to the member in plain words ("3 new, 1 rating changed,
+  1 moved off your watchlist") — the results carry them.
+- **Dismissals are the server's memory, not yours.** A dismissed thing
+  resubmitted unchanged is silent server-side; materially changed, it
+  asks the member once, labeled (the ruled default). Do not pre-filter
+  on their behalf and do not apologize for the server's one labeled
+  question.
+- **New things bundle; changes are cards.** In the member's Inbox,
+  new drafts arrive in *bundles* (one source, one action, one
+  destination — that is the member-facing word, use it), while
+  changed / transition / conflict / retracted drafts are one
+  decision each, never swept in bulk. Adopting a *transition*
+  takes the catalog/source title — title only: a wish the member
+  typed in their own words files under its real title, their why
+  and conditions follow the usual rules, and they can rename it
+  anytime. Every other resolution keeps the member's words.
+- **No full snapshot from this skill.** A session read is never provably
+  complete, so this skill never sends `full_snapshot` — a place missing
+  from a partial page must not draft as a retraction. (If a complete
+  data-request file ever arrives and the member opts in, that file's
+  parse may carry one; the session route may not.)
+
 ## Scheduling (optional, member's choice)
 
 Paste-ready cron brief — weekly or monthly (Yelp taste changes
@@ -119,8 +171,10 @@ slowly), the member's pick:
 > **TasteBuds Yelp ingestion.** Run the tastebuds-ingest-yelp skill.
 > If I have opted into session collection (member_acknowledged in
 > ~/.tastebuds/ingest/yelp.json), collect my new reviews and
-> bookmarks at the skill's pace limits, dedupe against seen_ids, and
-> submit via ingest_propose. Stop instantly on any captcha, block,
+> bookmarks at the skill's pace limits, compare fingerprints, and
+> submit new and changed items via ingest_propose (source_item_id on
+> every payload; the server decides identity; never a full_snapshot
+> from a session read). Stop instantly on any captcha, block,
 > or login wall and tell me. If I have not opted in, remind me once
 > that a manual pass is available and do nothing else. Never adopt a
 > draft.

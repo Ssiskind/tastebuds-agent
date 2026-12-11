@@ -93,9 +93,17 @@ Whichever route produced it, the export contains, among other files:
 A run:
 
 1. Read state: `~/.tastebuds/ingest/letterboxd.json`
-   (`{ last_run_at, seen_ids }`; create empty on first run). The
-   dedupe id for a film is its **Letterboxd URI** — stable across
-   exports, which is what makes an export-based source delta-safe.
+   (`{ last_run_at, items }` — id + action + fingerprint, see Identity
+   below; create empty on first run, migrate an old `seen_ids` file by
+   resubmitting once). A film's id is its **Letterboxd URI** — stable
+   across exports, which is what makes an export-based source
+   delta-safe. The export's URI is the short `boxd.it` form; if you
+   also hold the `letterboxd.com/film/<slug>/` URL for a film (the
+   member pasted it, a prior run recorded it), send it in
+   `source_item_aliases` — neither form is derivable from the other
+   and the server never fetches third-party URLs, so carrying both is
+   what joins them forever. Never follow a boxd.it redirect just to
+   learn a slug; the export alone is complete and honest.
 2. Get the export by the route the member chose: the ZIP they
    provided (ask them where it is), or — only on their explicit
    request or consent in this conversation, or under a recurring
@@ -104,13 +112,15 @@ A run:
    export holds more than this skill needs (reviews, lists, profile
    details); read only the three CSVs below and leave the rest
    untouched.
-3. Parse `ratings.csv`. For each row whose URI is not in `seen_ids`,
-   submit:
+3. Parse `ratings.csv`. For each row that is new **or whose
+   fingerprint changed** (a rating added to a heart, a 5 become a 3 —
+   changed taste is the point of re-exporting), submit:
 
    ```json
    { "source": "letterboxd", "action": "rated",
      "subject_text": "<Name> (<Year>)",
      "rating": <Rating as a number>, "scale_max": 5,
+     "source_item_id": "<Letterboxd URI>",
      "source_url": "<Letterboxd URI>",
      "acted_at": "<Date>",
      "instance": { "kind": "film" } }
@@ -122,20 +132,79 @@ A run:
    to a TMDB id from a public catalog lookup the member approves —
    the export itself carries no TMDB id, and an unresolved key is
    better than an invented one.
-4. Parse `likes/films.csv`. Skip any film already proposed as a
-   rating in this run or present in `seen_ids` — **a rating outranks
-   a like**; only unrated likes propose, as action `liked`, same
-   payload minus `rating` and `scale_max`.
-5. Parse `watchlist.csv`. Each new URI proposes as action
+4. Parse `likes/films.csv`. Skip any film proposed as a rating in
+   this run — **a rating outranks a like** (the server coalesces the
+   same way if both arrive); unrated likes that are new or changed
+   propose as action `liked`, same payload minus `rating` and
+   `scale_max`. A film that was watchlisted last export and is hearted
+   now is a *transition* the server will draft as one — submit it,
+   never suppress it as "already seen."
+5. Parse `watchlist.csv`. Each new or changed URI proposes as action
    `watchlisted` with no `rating`/`scale_max` and no `instance` — a want-to-see is
    an anticipation on `wishes_now`, not a judged instance.
-6. Record every accepted URI in `seen_ids`, save state, and report
-   counts and any refusals to the member.
+6. If the member opted into full snapshots (see Identity), the last
+   call carries `full_snapshot` with actions
+   `["rated","liked","watchlisted"]` and every URI across the three
+   CSVs — an unhearted film then drafts as a retraction for the member
+   to decide, never a silent removal.
+7. Record every submitted id's action + fingerprint in state, save,
+   and report counts **by kind** and any refusals to the member.
 
 **API variant:** if the member personally holds Letterboxd API access
 (rare; it is partner-gated), the same three feeds exist as API lists
 and the same payloads apply. The export remains the default — do not
 send a member hunting for API keys they almost certainly cannot get.
+
+## Identity: ids, fingerprints, and who decides (phase 34)
+
+The server is the only authority on identity. This skill's local state
+is a cache that saves bandwidth — if it is lost, stale, or wrong, the
+worst outcome is resubmitting things the server quietly recognizes.
+Never treat local state as proof something was or was not proposed,
+and never suppress a changed item because its id looks familiar: that
+is exactly how changed taste used to vanish.
+
+- **Every payload carries `source_item_id`** — the export's Letterboxd URI, exactly as the CSV spells it — plus
+  `source_item_aliases` when you hold another form of the same thing's
+  id. The server normalizes; send the form you actually have, never an
+  invented one.
+- **State is id + action + fingerprint**, not a bag of seen ids:
+  `{ last_run_at, items: { "<source_item_id>": { "action": "…",
+  "fingerprint": "v1|<action>|<rating>/<scale_max>" } } }` (rating
+  and scale empty when the action has none: `v1|liked|/`). Migrate an
+  old `seen_ids` file by treating every old id as fingerprint-unknown:
+  resubmit it once and record what the server says. Title and date are
+  not in the fingerprint — a corrected title is not news.
+- **Resubmit changed items.** New id, or same id with a different
+  fingerprint (a rating added, a 5 become a 3, a watchlisted thing
+  finally judged): submit it. The server turns it into exactly one
+  draft of the right kind (`new` / `changed` / `transition` /
+  `conflict`), or silence if nothing materially changed. Report the
+  kinds back to the member in plain words ("3 new, 1 rating changed,
+  1 moved off your watchlist") — the results carry them.
+- **Dismissals are the server's memory, not yours.** A dismissed thing
+  resubmitted unchanged is silent server-side; materially changed, it
+  asks the member once, labeled (the ruled default). Do not pre-filter
+  on their behalf and do not apologize for the server's one labeled
+  question.
+- **New things bundle; changes are cards.** In the member's Inbox,
+  new drafts arrive in *bundles* (one source, one action, one
+  destination — that is the member-facing word, use it), while
+  changed / transition / conflict / retracted drafts are one
+  decision each, never swept in bulk. Adopting a *transition*
+  takes the catalog/source title — title only: a wish the member
+  typed in their own words files under its real title, their why
+  and conditions follow the usual rules, and they can rename it
+  anytime. Every other resolution keeps the member's words.
+- **Full snapshot (opt-in, off by default).** This export is genuinely
+  complete, so *if and only if* the member has opted in
+  (`full_snapshot_opt_in: true` in state, their explicit yes), the last
+  `ingest_propose` call of the run carries
+  `full_snapshot: { source, actions, present_source_item_ids }` listing
+  every id the export contains for those actions. Things live on the
+  profile that the export no longer lists become `retracted` drafts for
+  the member to decide — never auto-removed. Without the opt-in, or on
+  any partial parse, send no snapshot and say so.
 
 ## Scheduling (optional, member's choice)
 
@@ -148,8 +217,9 @@ Paste-ready cron brief — weekly or monthly, the member's pick:
 > **TasteBuds Letterboxd ingestion.** Run the tastebuds-ingest-letterboxd
 > skill on the newest Letterboxd export in <the folder the member
 > named>: parse ratings.csv, likes/films.csv, and watchlist.csv,
-> dedupe against ~/.tastebuds/ingest/letterboxd.json, and submit new
-> items via ingest_propose. A rating outranks a like. Never adopt a
+> compare fingerprints against ~/.tastebuds/ingest/letterboxd.json,
+> and submit new and changed items via ingest_propose (source_item_id
+> on every payload; the server decides identity). A rating outranks a like. Never adopt a
 > draft. If no new export has appeared since the last run, do
 > nothing and say so in one line.
 
@@ -210,5 +280,8 @@ the brief says so out loud, so the consent travels with the job:
   on without fuss.
 - If a CSV is missing a column or a row is malformed, skip the row
   and report it; never guess a rating.
-- New actions only per export; re-proposing a changed rating happens
-  only on a member-requested full re-sync.
+- Changed ratings, new hearts on old watchlist entries, and (opt-in)
+  retractions are ordinary per-export news now — the server drafts
+  each exactly once with its baseline. What still needs a
+  member-requested full re-sync is only re-proposing *unchanged*
+  history, which the server will recognize and silence anyway.
